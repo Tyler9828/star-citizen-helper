@@ -634,6 +634,12 @@
   function renderLoadoutHead(cols) {
     const head = $("#loadout-head");
     if (!head) return;
+    const sig = cols.map((c) => c.key).join(",");
+    if (head.dataset.cols === sig) {
+      updateSortHeaders();
+      return;
+    }
+    head.dataset.cols = sig;
     head.innerHTML = "<tr>" + cols.map((c) => (
       '<th data-sort="' + esc(c.key) + '"' + (c.type === "number" ? ' class="num"' : "") + ">" +
       esc(c.label) + '<span class="sort-arrow" aria-hidden="true"></span></th>'
