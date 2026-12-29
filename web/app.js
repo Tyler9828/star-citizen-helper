@@ -18,6 +18,12 @@
     activeTab: "trading",
     routeTimer: null,
     searchTimer: null,
+    sort: {
+      routes: { key: "profit_per_trip", dir: "desc" },
+      uexRoutes: { key: "profit_per_trip", dir: "desc" },
+      commodities: { key: "name", dir: "asc" },
+      loadouts: { key: "price_min", dir: "asc" },
+    },
   };
 
   const GOTO_MAP = {
@@ -28,6 +34,107 @@
     "money-upgrade": "loadouts",
     "money-gather": "trading",
   };
+
+  /* ---------------- sortable table columns ---------------- */
+
+  const ROUTE_COLUMNS = [
+    { key: "commodity_name", type: "text" },
+    { key: "buy_terminal", type: "text" },
+    { key: "sell_terminal", type: "text" },
+    { key: "buy_price", type: "number" },
+    { key: "sell_price", type: "number" },
+    { key: "margin_per_scu", type: "number" },
+    { key: "run_scu", type: "number" },
+    { key: "run_cost", type: "number" },
+    { key: "run_profit", type: "number" },
+    { key: "profit_per_trip", type: "number" },
+  ];
+
+  const UEX_ROUTE_COLUMNS = [
+    { key: "buy_terminal", type: "text" },
+    { key: "sell_terminal", type: "text" },
+    { key: "buy_price", type: "number" },
+    { key: "sell_price", type: "number" },
+    { key: "margin_per_scu", type: "number" },
+    { key: "run_scu", type: "number" },
+    { key: "run_cost", type: "number" },
+    { key: "run_profit", type: "number" },
+  ];
+
+  const COMMODITY_COLUMNS = [
+    { key: "name", type: "text" },
+    { key: "best_buy", type: "number", get: (c) => (c.best_buy > 0 ? c.best_buy : null) },
+    { key: "buy_terminal", type: "text", get: (c) => (c.best_buy > 0 ? c.buy_terminal : null) },
+    { key: "best_sell", type: "number", get: (c) => (c.best_sell > 0 ? c.best_sell : null) },
+    { key: "sell_terminal", type: "text", get: (c) => (c.best_sell > 0 ? c.sell_terminal : null) },
+    { key: "margin", type: "number", get: (c) => (c.best_buy > 0 && c.best_sell > 0 ? c.margin : null) },
+    { key: "avg_buy", type: "number", get: (c) => (c.avg_buy > 0 ? c.avg_buy : null) },
+    { key: "avg_sell", type: "number", get: (c) => (c.avg_sell > 0 ? c.avg_sell : null) },
+  ];
+
+  const LOADOUT_COLUMNS = [
+    { key: "name", type: "text" },
+    { key: "company", type: "text", get: (r) => (r.company ? r.company : null) },
+    { key: "size", type: "number", get: (r) => (r.size !== "" && isFinite(Number(r.size)) ? Number(r.size) : null) },
+    { key: "category", type: "text" },
+    { key: "price_min", type: "number", firstDir: "asc", get: (r) => (r.price_min > 0 ? r.price_min : null) },
+  ];
+
+  const SORT_TABLES = {
+    "routes-table": { stateKey: "routes", columns: ROUTE_COLUMNS, render: renderRoutes },
+    "uex-routes-table": { stateKey: "uexRoutes", columns: UEX_ROUTE_COLUMNS, render: renderUexRoutes },
+    "commodities-table": { stateKey: "commodities", columns: COMMODITY_COLUMNS, render: renderCommodities },
+    "loadout-table": { stateKey: "loadouts", columns: LOADOUT_COLUMNS, render: renderSlot },
+  };
+
+  function updateSortHeaders() {
+    Object.keys(SORT_TABLES).forEach((tableId) => {
+      const table = document.getElementById(tableId);
+      if (!table) return;
+      const cfg = SORT_TABLES[tableId];
+      const cur = state.sort[cfg.stateKey];
+      $$("thead th[data-sort]", table).forEach((th) => {
+        const active = th.dataset.sort === cur.key;
+        const arrow = $(".sort-arrow", th);
+        th.classList.toggle("is-sorted", active);
+        th.setAttribute("aria-sort", active ? (cur.dir === "asc" ? "ascending" : "descending") : "none");
+        if (arrow) arrow.textContent = active ? (cur.dir === "asc" ? "\u25B2" : "\u25BC") : "";
+      });
+    });
+  }
+
+  function bindSortableHeaders() {
+    $$("table thead th[data-sort]").forEach((th) => {
+      if (th.dataset.sortBound) return;
+      th.dataset.sortBound = "1";
+      th.classList.add("sortable");
+      th.tabIndex = 0;
+      const arrow = document.createElement("span");
+      arrow.className = "sort-arrow";
+      arrow.setAttribute("aria-hidden", "true");
+      th.appendChild(arrow);
+      const activate = () => {
+        const table = th.closest("table");
+        const cfg = table && SORT_TABLES[table.id];
+        if (!cfg) return;
+        const key = th.dataset.sort;
+        const col = cfg.columns.find((c) => c.key === key);
+        if (!col) return;
+        const firstDir = col.firstDir || (col.type === "number" ? "desc" : "asc");
+        state.sort[cfg.stateKey] = SchSort.nextSort(state.sort[cfg.stateKey], key, firstDir);
+        updateSortHeaders();
+        cfg.render();
+      };
+      th.addEventListener("click", activate);
+      th.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          activate();
+        }
+      });
+    });
+    updateSortHeaders();
+  }
 
   /* ---------------- helpers ---------------- */
 
@@ -191,7 +298,10 @@
 
   function fillShipPicker(data) {
     const sel = $("#ship-picker");
-    const ships = (data.ships || []).filter((s) => s.scu > 0);
+    const ships = SchSort.sortShipsByName(
+      (data.ships || []).filter((s) => s.scu > 0),
+      (s) => s.name_full
+    );
     sel.innerHTML = '<option value="">Pick a ship...</option>' + ships.map((s) => (
       '<option value="' + esc(s.scu) + '">' + esc(s.name_full) + " - " + esc(s.scu) + " SCU</option>"
     )).join("");
@@ -285,13 +395,7 @@
   function renderRoutes() {
     const d = state.routes;
     if (!d) return;
-    const sortBy = $("#sort-select").value;
-    const rows = (d.computed || []).slice();
-    if (sortBy === "scu") {
-      rows.sort((a, b) => (b.margin_per_scu - a.margin_per_scu) || (b.profit_per_trip - a.profit_per_trip));
-    } else {
-      rows.sort((a, b) => (b.profit_per_trip - a.profit_per_trip) || (b.margin_per_scu - a.margin_per_scu));
-    }
+    const rows = SchSort.sortRows(d.computed || [], ROUTE_COLUMNS, state.sort.routes);
     const shown = rows.slice(0, 60);
     const body = $("#routes-body");
     if (!shown.length) {
@@ -343,13 +447,7 @@
       return;
     }
     card.hidden = false;
-    const sortBy = $("#sort-select").value;
-    const sorted = rows.slice();
-    if (sortBy === "scu") {
-      sorted.sort((a, b) => (b.margin_per_scu - a.margin_per_scu) || (b.profit_per_trip - a.profit_per_trip));
-    } else {
-      sorted.sort((a, b) => (b.profit_per_trip - a.profit_per_trip) || (b.margin_per_scu - a.margin_per_scu));
-    }
+    const sorted = SchSort.sortRows(rows, UEX_ROUTE_COLUMNS, state.sort.uexRoutes);
     const shown = sorted.slice(0, 40);
     body.innerHTML = shown.map((r, i) => {
       const haul = r.budget_limited
@@ -381,7 +479,7 @@
     if (q) {
       rows = rows.filter((c) => c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q));
     }
-    rows.sort((a, b) => (b.margin - a.margin) || a.name.localeCompare(b.name));
+    rows = SchSort.sortRows(rows, COMMODITY_COLUMNS, state.sort.commodities);
     const shown = rows.slice(0, 100);
     const body = $("#commodities-body");
     if (!shown.length) {
@@ -440,8 +538,8 @@
 
   function fillLoadoutShips(data) {
     const sel = $("#loadout-ship");
-    const ships = (data.ships || []).slice().sort((a, b) => a.name_full.localeCompare(b.name_full));
-    const ground = (data.ground_vehicles || []).slice().sort((a, b) => a.name_full.localeCompare(b.name_full));
+    const ships = SchSort.sortShipsByName(data.ships || [], (s) => s.name_full);
+    const ground = SchSort.sortShipsByName(data.ground_vehicles || [], (s) => s.name_full);
     const opt = (v) => '<option value="' + esc(v.id) + '">' + esc(v.name_full) + (v.scu > 0 ? " (" + esc(v.scu) + " SCU)" : "") + "</option>";
     sel.innerHTML = '<option value="">Pick a ship...</option>' +
       '<optgroup label="Ships">' + ships.map(opt).join("") + "</optgroup>" +
@@ -510,6 +608,7 @@
         it.category.toLowerCase().includes(q)
       ));
     }
+    items = SchSort.sortRows(items, LOADOUT_COLUMNS, state.sort.loadouts);
     const total = items.length;
     const shown = items.slice(0, 250);
     $("#slot-title").textContent = slot.label;
@@ -815,6 +914,10 @@
     $("#system-filter").addEventListener("change", loadRoutes);
     $("#commodity-filter").addEventListener("change", loadRoutes);
     $("#sort-select").addEventListener("change", () => {
+      const key = $("#sort-select").value === "scu" ? "margin_per_scu" : "profit_per_trip";
+      state.sort.routes = { key: key, dir: "desc" };
+      state.sort.uexRoutes = { key: key, dir: "desc" };
+      updateSortHeaders();
       renderRoutes();
       renderUexRoutes();
     });
@@ -833,6 +936,7 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     bindUi();
+    bindSortableHeaders();
     loadStatus().then(() => switchTab("trading"));
   });
 })();

@@ -302,6 +302,12 @@ tbody tr:nth-child(even) td { background: rgba(255, 255, 255, 0.015); }
 tbody tr:hover td { background: rgba(255, 179, 71, 0.05); }
 tbody tr:last-child td { border-bottom: none; }
 
+th.sortable { cursor: pointer; user-select: none; }
+th.sortable:hover { color: #fff1d6; }
+th.sortable:focus-visible { outline: 2px solid var(--accent, #ffb347); outline-offset: -2px; }
+th.is-sorted { color: #fff1d6; }
+.sort-arrow { display: inline-block; margin-left: 4px; font-size: 10px; line-height: 1; }
+
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 td.empty { text-align: center; color: var(--muted); padding: 26px 10px; }
 

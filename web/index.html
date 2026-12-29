@@ -87,20 +87,20 @@
         </div>
         <div id="route-notes" class="notice notice-info" hidden></div>
         <div class="table-wrap">
-          <table>
+          <table id="routes-table">
             <thead>
               <tr>
                 <th>#</th>
-                <th>Commodity</th>
-                <th>Buy at</th>
-                <th>Sell at</th>
-                <th class="num">Buy / SCU</th>
-                <th class="num">Sell / SCU</th>
-                <th class="num">Profit / SCU</th>
-                <th class="num">Haul (SCU)</th>
-                <th class="num">Run cost</th>
-                <th class="num">Run profit</th>
-                <th class="num">Profit / trip</th>
+                <th data-sort="commodity_name">Commodity</th>
+                <th data-sort="buy_terminal">Buy at</th>
+                <th data-sort="sell_terminal">Sell at</th>
+                <th class="num" data-sort="buy_price">Buy / SCU</th>
+                <th class="num" data-sort="sell_price">Sell / SCU</th>
+                <th class="num" data-sort="margin_per_scu">Profit / SCU</th>
+                <th class="num" data-sort="run_scu">Haul (SCU)</th>
+                <th class="num" data-sort="run_cost">Run cost</th>
+                <th class="num" data-sort="run_profit">Run profit</th>
+                <th class="num" data-sort="profit_per_trip">Profit / trip</th>
               </tr>
             </thead>
             <tbody id="routes-body">
@@ -117,18 +117,18 @@
           <span class="muted">From UEX /commodities_routes</span>
         </div>
         <div class="table-wrap">
-          <table>
+          <table id="uex-routes-table">
             <thead>
               <tr>
                 <th>#</th>
-                <th>Buy at</th>
-                <th>Sell at</th>
-                <th class="num">Buy / SCU</th>
-                <th class="num">Sell / SCU</th>
-                <th class="num">Profit / SCU</th>
-                <th class="num">Haul (SCU)</th>
-                <th class="num">Run cost</th>
-                <th class="num">Run profit</th>
+                <th data-sort="buy_terminal">Buy at</th>
+                <th data-sort="sell_terminal">Sell at</th>
+                <th class="num" data-sort="buy_price">Buy / SCU</th>
+                <th class="num" data-sort="sell_price">Sell / SCU</th>
+                <th class="num" data-sort="margin_per_scu">Profit / SCU</th>
+                <th class="num" data-sort="run_scu">Haul (SCU)</th>
+                <th class="num" data-sort="run_cost">Run cost</th>
+                <th class="num" data-sort="run_profit">Run profit</th>
                 <th>UEX</th>
               </tr>
             </thead>
@@ -148,17 +148,17 @@
           <input id="commodity-search" type="search" placeholder="Type a commodity name, for example Gold">
         </div>
         <div class="table-wrap">
-          <table>
+          <table id="commodities-table">
             <thead>
               <tr>
-                <th>Commodity</th>
-                <th class="num">Best buy / SCU</th>
-                <th>Buy at</th>
-                <th class="num">Best sell / SCU</th>
-                <th>Sell at</th>
-                <th class="num">Margin / SCU</th>
-                <th class="num">Average buy</th>
-                <th class="num">Average sell</th>
+                <th data-sort="name">Commodity</th>
+                <th class="num" data-sort="best_buy">Best buy / SCU</th>
+                <th data-sort="buy_terminal">Buy at</th>
+                <th class="num" data-sort="best_sell">Best sell / SCU</th>
+                <th data-sort="sell_terminal">Sell at</th>
+                <th class="num" data-sort="margin">Margin / SCU</th>
+                <th class="num" data-sort="avg_buy">Average buy</th>
+                <th class="num" data-sort="avg_sell">Average sell</th>
               </tr>
             </thead>
             <tbody id="commodities-body">
@@ -220,14 +220,14 @@
           <span id="slot-count" class="muted"></span>
         </div>
         <div class="table-wrap">
-          <table>
+          <table id="loadout-table">
             <thead>
               <tr>
-                <th>Item</th>
-                <th>Maker</th>
-                <th>Size</th>
-                <th>Class</th>
-                <th class="num">Cheapest</th>
+                <th data-sort="name">Item</th>
+                <th data-sort="company">Maker</th>
+                <th data-sort="size">Size</th>
+                <th data-sort="category">Class</th>
+                <th class="num" data-sort="price_min">Cheapest</th>
                 <th>Where to buy (aUEC)</th>
               </tr>
             </thead>
@@ -276,6 +276,7 @@
   </div>
 
   <div id="toast" class="toast" hidden></div>
+  <script src="/sort.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>
