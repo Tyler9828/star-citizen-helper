@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local data: UEX token (settings.json) and the data cache. Never commit these.
+data/
+.env
+.env.*
+config.local.json
+
+# Logs and build output
+logs/
+*.log
+build/
+dist/
+*.exe
+*.spec
+
+# Local editor and tool state
+.freebuff/
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local Netlify folder
+.netlify

@@ -1,0 +1,351 @@
+{
+  "patch": "Alpha 5.0",
+  "title": "New Horizons",
+  "status_line": "Live now on the LIVE servers.",
+  "live_since": "18 Dec 2026 (soft launch) and 22 Dec 2026 (official launch)",
+  "build": "5.0.0-LIVE. Hotfix 13486822 went live on 23 Dec 2026.",
+  "wipe": "No wipe. Your progress, ships, items and aUEC are kept (long term persistence was preserved).",
+  "starting_auec": 20000,
+  "checked_on": "2026-12-28",
+  "intro": "A plain guide for a returning player. Go down the list and tick each step. Your ticks are saved in this browser only.",
+  "sections": [
+    {
+      "id": "first",
+      "title": "1. First steps",
+      "summary": "Do these first. They take about 30 minutes.",
+      "items": [
+        {
+          "id": "first-version",
+          "title": "Update the game and check the version",
+          "body": "The launcher should show VERSION 5.0.0-LIVE. Alpha 5.0 went live on 18 Dec 2026 as a soft launch and officially launched on 22 Dec 2026. There was no wipe, and new players start with 20,000 aUEC.",
+          "link": {
+            "label": "Official Alpha 5.0 patch notes",
+            "url": "https://robertsspaceindustries.com/en/comm-link/Patch-Notes/21486-Star-Citizen-Alpha-50"
+          }
+        },
+        {
+          "id": "first-gear-check",
+          "title": "Check your backpack and armor",
+          "body": "Backpack and inventory sizes changed in 5.0. Armor weight is now the same within each class (light, medium and heavy), and medium armor is heavier than light. Open your inventory and check that your gear still fits the way you like."
+        },
+        {
+          "id": "first-starmap",
+          "title": "Look at contract tracking on the Starmap",
+          "body": "The Starmap now tracks your contracts. Open the map (F2) and check how it shows the jobs you accept, so you can route to them.",
+          "link": {
+            "label": "Official LIVE release notes",
+            "url": "https://robertsspaceindustries.com/spectrum/community/SC/forum/190048/thread/star-citizen-alpha-5-0-live-release-notes"
+          }
+        },
+        {
+          "id": "first-loadout",
+          "title": "Check gear prices in the Loadouts tab",
+          "body": "Open the Loadouts tab in this app. Pick a slot (shields, coolers, power plants, quantum drives, ship guns, missiles, armor, weapons) and see the shop and the price in aUEC before you buy."
+        },
+        {
+          "id": "first-trade",
+          "title": "Find your first trade run in the Trading tab",
+          "body": "Open the Trading tab. Pick a ship to set your cargo in SCU, enter a budget, and look at the best routes. Read the run cost before you buy, so you keep some aUEC in reserve."
+        }
+      ]
+    },
+    {
+      "id": "nyx",
+      "title": "2. Nyx I: the new planet",
+      "summary": "Where it is, how to get there, and what services it has.",
+      "items": [
+        {
+          "id": "nyx-what",
+          "title": "What Nyx I is",
+          "body": "Nyx I is the first planet built with Genesis (Planet Tech v5). It sits in the Nyx system and was terraformed into a living world with forests, wetlands, grasslands, deserts, beaches and snow. It has settlements, industrial sites, defended compounds, plants to pick, rocks to mine and new animals to scan.",
+          "link": {
+            "label": "Traveler's Guide to the Galaxy: Nyx I",
+            "url": "https://robertsspaceindustries.com/en/comm-link/transmission/21475-Travelers-Guide-To-The-Galaxy-Nyx-I"
+          }
+        },
+        {
+          "id": "nyx-get-there",
+          "title": "How to get there",
+          "body": "You need a ship with a jump drive. In Stanton, fly to the Nyx Gateway station and refuel first; the jump uses a lot of quantum fuel. Take the jump point to the Nyx system. In Nyx, open the Starmap (F2), zoom in on Nyx I, and set a route to a hub that has a Guild Hall. Do not route to the planet only; routing to a hub drops you close to a settlement.",
+          "link": {
+            "label": "Nyx system on the Star Citizen Wiki",
+            "url": "https://starcitizen.tools/Nyx_system"
+          }
+        },
+        {
+          "id": "nyx-services",
+          "title": "Services on Nyx I",
+          "body": "Ground locations on Nyx I do not refuel or repair your ship. You cannot set Nyx I as your home and you cannot set your regeneration point there. Medical care is inside Guild Halls and at some faction sites. People's Service Station Delta in Nyx offers a home location and all services. An unattended ship at a settlement can be moved to Delta station.",
+          "link": {
+            "label": "Nyx 1 guide (community, checked 23 Dec 2026)",
+            "url": "https://timesaver.gg/blog/star-citizen-nyx-1-guide"
+          }
+        },
+        {
+          "id": "nyx-safety",
+          "title": "Stay safe on Nyx I",
+          "body": "Nyx I is a lawless planet, like the rest of the Nyx system. Hubs have local security and armistice zones, but other players can still attack you outside them. Hostile sites have turrets, so do not land on their pads. Carry only what you can afford to lose."
+        },
+        {
+          "id": "nyx-mining",
+          "title": "Try the surface mining rework",
+          "body": "Surface rocks on Nyx I use a new model and the mining loop changed. Bring a mining tool or a vehicle, and try it near a hub first. You can also pick plants and fungi on the surface and sell them to locals."
+        }
+      ]
+    },
+    {
+      "id": "guilds",
+      "title": "3. Guild Halls and reputation",
+      "summary": "The new place to get contracts on Nyx I.",
+      "items": [
+        {
+          "id": "guild-what",
+          "title": "What a Guild Hall is",
+          "body": "A Guild Hall is a building in major hubs across most of Nyx I. From the air, look for the tall tower marked GUILD HALL. Every hub with a Guild Hall shows on the Starmap and you can route to it. Inside are Career Contract Boards: banks of screens, one for each guild.",
+          "link": {
+            "label": "Q&A: Alpha 5.0 New Features and Content",
+            "url": "https://robertsspaceindustries.com/en/comm-link/engineering/21483-Q-A-Alpha-50-New-Features-Content"
+          }
+        },
+        {
+          "id": "guild-three",
+          "title": "The three guilds on Nyx I",
+          "body": "Interstellar Transport Guild: hauling, courier runs and lost cargo. United Resource Workers: mining, salvage and repairs. Mercenary Guild: combat and recovery work against the First Legion. Each board shows the factions that offer work in that area.",
+          "link": {
+            "label": "Alpha 5.0 New Horizons announcement",
+            "url": "https://robertsspaceindustries.com/spectrum/community/SC/forum/1/thread/alpha-5-0-new-horizons"
+          }
+        },
+        {
+          "id": "guild-rep",
+          "title": "How guild reputation works",
+          "body": "Guilds have their own reputation ladder. Your old faction reputation from 4.x carried over into 5.0. A contract opens when your guild rank and your faction rank are both high enough. Before you accept, the board shows the pay and the reputation. Some jobs also give a blueprint.",
+          "link": {
+            "label": "Q&A: Alpha 5.0 New Features and Content",
+            "url": "https://robertsspaceindustries.com/en/comm-link/engineering/21483-Q-A-Alpha-50-New-Features-Content"
+          }
+        },
+        {
+          "id": "guild-local",
+          "title": "Know local jobs from guild jobs",
+          "body": "Personal Contracts terminals (they say FIND LOCAL WORK HERE) need no rank and pay aUEC only, with no guild reputation. Guild boards pay aUEC plus guild and faction reputation. Local and regional jobs differ from hall to hall; global jobs can be taken from anywhere on Nyx I."
+        },
+        {
+          "id": "guild-fast-start",
+          "title": "Fast start for a new guild rank",
+          "body": "Community data from 23 Dec 2026 lists personal gathering, hand mining and vehicle mining jobs on Nyx I that pay up to 127,500 aUEC and need no rank. They are good for quick aUEC, but they do not raise guild rank. Take guild jobs too when you want better contracts later. The board in game shows the final numbers.",
+          "link": {
+            "label": "Nyx 1 guide (community, checked 23 Dec 2026)",
+            "url": "https://timesaver.gg/blog/star-citizen-nyx-1-guide"
+          }
+        }
+      ]
+    },
+    {
+      "id": "money",
+      "title": "4. What to spend your aUEC on",
+      "summary": "You start with 20,000 aUEC. Here is a simple plan.",
+      "items": [
+        {
+          "id": "money-gear",
+          "title": "Buy cheap gear first",
+          "body": "Open the Loadouts tab and pick the gear slots: helmet, torso, arms, legs, backpack and personal weapon. Sort by price and buy a basic set you can replace. Do not spend all your aUEC on the first set."
+        },
+        {
+          "id": "money-buffer",
+          "title": "Keep a buffer for trade runs",
+          "body": "In the Trading tab, enter your ship cargo (SCU) and the aUEC you can spend. Look at the run cost and the run profit for each route. If a route uses most of your aUEC, pick a smaller load or a cheaper commodity.",
+          "link": {
+            "label": "UEX price data source",
+            "url": "https://uexcorp.space/"
+          }
+        },
+        {
+          "id": "money-upgrade",
+          "title": "Upgrade ship parts where they help",
+          "body": "Shields, power plants, coolers and quantum drives can change how your ship flies and fights. The Loadouts tab shows the price and the shop for each item. This app does not know your ship's slot sizes, because UEX does not list them. Check the size in the game's ship loadout screen."
+        },
+        {
+          "id": "money-haul",
+          "title": "Take hauling work on Nyx I",
+          "body": "The Interstellar Transport Guild offers supply runs to Nyx I settlements. Community data from 23 Dec 2026 lists Covalex supply runs that pay about 80,000 to 103,250 aUEC, and the large one needs about 380 SCU of cargo space. Small haulers can start with the smaller runs and local jobs."
+        },
+        {
+          "id": "money-gather",
+          "title": "Pick plants and mine for quick pay",
+          "body": "Personal gathering and mining jobs need no rank. Plants such as Sunset Berries can also be sold at trade terminals; community reports on 21 Dec 2026 showed high prices in Nyx and Pyro. Check the current sell price in the Trading tab before you fly."
+        }
+      ]
+    },
+    {
+      "id": "changes",
+      "title": "5. Other changes to know",
+      "summary": "Short notes on what feels different.",
+      "items": [
+        {
+          "id": "changes-ttk",
+          "title": "Ship combat feels different",
+          "body": "Weapons, armor, turrets and shields were rebalanced. Fights between light fighters end faster, big ships last longer, and missiles hit harder. Shields and armor now work in new ways. Try your old loadout again before you trust it.",
+          "link": {
+            "label": "Alpha 5.0 LIVE release notes",
+            "url": "https://robertsspaceindustries.com/spectrum/community/SC/forum/190048/thread/star-citizen-alpha-5-0-live-release-notes"
+          }
+        },
+        {
+          "id": "changes-inventory",
+          "title": "Inventory and loot",
+          "body": "Loot pools and rarity were reviewed. Weapons dropped as loot now come with the right ammo more often, and there are more weapon skins to find. Looted gear and item sizes changed, so check what your backpack holds.",
+          "link": {
+            "label": "Alpha 5.0 Patch Watch: Combat, Gear, and Clarity",
+            "url": "https://robertsspaceindustries.com/spectrum/community/SC/forum/3/thread/alpha-5-0-patch-watch-combat-gear-and-clarity"
+          }
+        },
+        {
+          "id": "changes-gear",
+          "title": "New weapons and gear",
+          "body": "Alpha 5.0 adds new armor, weapons and clothing. Community patch note summaries name three new personal energy weapons: the ASD Model-K2 Rifle, the Kastak Arms Verdict LMG and the Kastak Arms Hellion Pistol. Look for them in shops or check the Loadouts tab.",
+          "link": {
+            "label": "Alpha 5.0 LIVE: Nyx I, Genesis Planets and Arena Commander (community summary)",
+            "url": "http://www.indiekings.com/2026/12/star-citizen-alpha-5-0-live-nyx-i-arena-commander.html"
+          }
+        },
+        {
+          "id": "changes-ground",
+          "title": "Ground vehicles drive better",
+          "body": "Ground vehicles got lower mass and better grip and torque, plus improved third person cameras. The new Anvil HM6 Auxilia and Greycat MFC can craft items in the field, and both have a remote turret.",
+          "link": {
+            "label": "Q&A: Alpha 5.0 New Features and Content",
+            "url": "https://robertsspaceindustries.com/en/comm-link/engineering/21483-Q-A-Alpha-50-New-Features-Content"
+          }
+        },
+        {
+          "id": "changes-vr",
+          "title": "VR and Arena Commander",
+          "body": "Alpha 5.0 has the largest VR update so far, with a virtual theater and VR graphics settings. Arena Commander also got a large update. The official patch notes list all the details.",
+          "link": {
+            "label": "Official Alpha 5.0 patch notes",
+            "url": "https://robertsspaceindustries.com/en/comm-link/Patch-Notes/21486-Star-Citizen-Alpha-50"
+          }
+        }
+      ]
+    }
+  ],
+  "ships": [
+    {
+      "name": "Origin M60",
+      "type": "Light fighter (1 seat)",
+      "body": "A new interceptor-tuned light fighter built on the M50 chassis. It has Distortion-Resistant Plating, four size 2 weapons and two size 2 missile racks.",
+      "link": {
+        "label": "Origin M60 on RSI",
+        "url": "https://robertsspaceindustries.com/en/comm-link/transmission/21468-Origin-M60"
+      }
+    },
+    {
+      "name": "Anvil HM6 Auxilia",
+      "type": "Ground support vehicle (2 crew, 8 wheels)",
+      "body": "A support vehicle on the Atlas platform. It has a remote turret, a tier 2 medbed for moderate injuries and a built-in fabricator that makes armor types faster.",
+      "link": {
+        "label": "Anvil HM6 Auxilia on RSI",
+        "url": "https://robertsspaceindustries.com/en/comm-link/transmission/21306-Anvil-HM6-Auxilia"
+      }
+    },
+    {
+      "name": "Greycat MFC",
+      "type": "Ground crafting vehicle (2 crew)",
+      "body": "A Mobile Fabrication Center on the MXC chassis. It has a built-in fabricator that makes first person weapons faster, and a remote turret with two size 2 repeaters.",
+      "link": {
+        "label": "Greycat MFC on RSI",
+        "url": "https://robertsspaceindustries.com/en/comm-link/transmission/21305-Greycat-MFC"
+      }
+    },
+    {
+      "name": "MISC Pelican",
+      "type": "Ground truck (1 seat)",
+      "body": "A single seat truck with a size 3 rear module and a 2 SCU cargo bed. You earn it in game through reputation and the contract Deliver tool set to Levski.",
+      "link": {
+        "label": "Star Citizen 5.0 LIVE patch notes (community summary)",
+        "url": "https://www.onlynuts.at/en/news/star-citizen-alpha-5-0-live-patchnotes-zu-build-13459838-6ed88e43"
+      }
+    },
+    {
+      "name": "MISC Raptor",
+      "type": "Ground vehicle (1 seat)",
+      "body": "A single seat street sweeper, a utility ground vehicle. Community notes link it to the Referral Program; check your account page for details.",
+      "link": {
+        "label": "Star Citizen Alpha 5.0 what changed (community)",
+        "url": "https://scnews.sth2die4.com/2026/12/back-for-the-holidays-everything-that-changed-in-alpha-5-0"
+      }
+    }
+  ],
+  "links": [
+    {
+      "label": "Official Alpha 5.0 LIVE patch notes (RSI)",
+      "url": "https://robertsspaceindustries.com/en/comm-link/Patch-Notes/21486-Star-Citizen-Alpha-50"
+    },
+    {
+      "label": "Official LIVE release notes and discussion (Spectrum)",
+      "url": "https://robertsspaceindustries.com/spectrum/community/SC/forum/190048/thread/star-citizen-alpha-5-0-live-release-notes"
+    },
+    {
+      "label": "Alpha 5.0 New Horizons launch announcement (Spectrum)",
+      "url": "https://robertsspaceindustries.com/spectrum/community/SC/forum/1/thread/alpha-5-0-new-horizons"
+    },
+    {
+      "label": "Q&A: Alpha 5.0 New Features and Content (RSI)",
+      "url": "https://robertsspaceindustries.com/en/comm-link/engineering/21483-Q-A-Alpha-50-New-Features-Content"
+    },
+    {
+      "label": "Traveler's Guide to the Galaxy: Nyx I (RSI)",
+      "url": "https://robertsspaceindustries.com/en/comm-link/transmission/21475-Travelers-Guide-To-The-Galaxy-Nyx-I"
+    },
+    {
+      "label": "Nyx I guide: locations, Guild Halls and contracts (community)",
+      "url": "https://timesaver.gg/blog/star-citizen-nyx-1-guide"
+    },
+    {
+      "label": "Star Citizen Wiki: Nyx system",
+      "url": "https://starcitizen.tools/Nyx_system"
+    },
+    {
+      "label": "UEX: live trade and item prices (data source)",
+      "url": "https://uexcorp.space/"
+    }
+  ],
+  "sources": [
+    {
+      "label": "RSI: Star Citizen Alpha 5.0 LIVE Release Notes (Spectrum, 18 Dec 2026)",
+      "url": "https://robertsspaceindustries.com/spectrum/community/SC/forum/190048/thread/star-citizen-alpha-5-0-live-release-notes",
+      "note": "Version 5.0.0-LIVE, LTP preserved, starting aUEC 20,000, feature list."
+    },
+    {
+      "label": "RSI: Alpha 5.0 New Horizons announcement (Spectrum, 22 Dec 2026)",
+      "url": "https://robertsspaceindustries.com/spectrum/community/SC/forum/1/thread/alpha-5-0-new-horizons",
+      "note": "Guilds, Nyx I, Origin M60, Anvil HM6 Auxilia, Greycat MFC, official links."
+    },
+    {
+      "label": "RSI: Q&A Alpha 5.0 New Features and Content (22 Dec 2026)",
+      "url": "https://robertsspaceindustries.com/en/comm-link/engineering/21483-Q-A-Alpha-50-New-Features-Content",
+      "note": "Guild Halls, guild and faction reputation, Nyx I services, crafting vehicles."
+    },
+    {
+      "label": "screfcode: Star Citizen Leaks summary (updated 27 Dec 2026)",
+      "url": "https://screfcode.com/star-citizen-leaks",
+      "note": "Hotfix 13486822 on 23 Dec 2026; soft launch 18 Dec, official launch 22 Dec 2026."
+    },
+    {
+      "label": "OnlyNuts: Alpha 5.0 LIVE patch notes summary (18 Dec 2026)",
+      "url": "https://www.onlynuts.at/en/news/star-citizen-alpha-5-0-live-patchnotes-zu-build-13459838-6ed88e43",
+      "note": "New ships and vehicles details, shield changes."
+    },
+    {
+      "label": "timesaver.gg: Nyx 1 guide (community, 23 Dec 2026)",
+      "url": "https://timesaver.gg/blog/star-citizen-nyx-1-guide",
+      "note": "How to get to Nyx I, Guild Halls, contract payouts from community data, services."
+    },
+    {
+      "label": "SCNews: Alpha 5.0 what changed since 4.x (community, 26 Dec 2026)",
+      "url": "https://scnews.sth2die4.com/2026/12/back-for-the-holidays-everything-that-changed-in-alpha-5-0",
+      "note": "TTK and armor changes, Raptor and Pelican notes, impound at Delta station."
+    }
+  ]
+}

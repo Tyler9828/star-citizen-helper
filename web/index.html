@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Star Citizen Helper</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">SC</div>
+      <div>
+        <h1>Star Citizen Helper</h1>
+        <p class="tagline">Trading, loadouts and what is new. One place.</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="token-pill" class="pill pill-warn" title="UEX data source">Checking data source...</span>
+      <button id="btn-refresh" class="btn btn-ghost" type="button">Refresh data</button>
+      <button id="btn-settings" class="btn" type="button">Settings</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Main tabs">
+    <button class="tab is-active" type="button" role="tab" data-tab="trading" aria-selected="true">Trading</button>
+    <button class="tab" type="button" role="tab" data-tab="loadouts" aria-selected="false">Loadouts</button>
+    <button class="tab" type="button" role="tab" data-tab="newcontent" aria-selected="false">New Content</button>
+  </nav>
+
+  <main>
+    <!-- ================= TRADING ================= -->
+    <section id="tab-trading" class="panel" role="tabpanel">
+      <div id="trading-status" class="notice notice-info">Loading prices from UEX...</div>
+      <div id="trading-warnings" class="notice notice-warn" hidden></div>
+
+      <div class="grid-2">
+        <article class="card">
+          <h2>Your ship and budget</h2>
+          <p class="help">Pick your ship to set the cargo size, or type the SCU by hand.</p>
+          <div class="form-row">
+            <label for="ship-picker">Ship</label>
+            <select id="ship-picker">
+              <option value="">Pick a ship...</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="cargo-input">Cargo (SCU)</label>
+            <input id="cargo-input" type="number" min="1" max="2000" step="1" value="8">
+          </div>
+          <div class="form-row">
+            <label for="budget-input">Budget (aUEC, 0 = no limit)</label>
+            <input id="budget-input" type="number" min="0" step="1000" value="0">
+          </div>
+          <div class="form-row">
+            <label for="system-filter">Star system</label>
+            <select id="system-filter">
+              <option value="">Any system</option>
+            </select>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2>Route finder</h2>
+          <p class="help">The table below works out buy-to-sell matches from all live prices. Pick one commodity to also load UEX common routes for it.</p>
+          <div class="form-row">
+            <label for="commodity-filter">Commodity</label>
+            <select id="commodity-filter">
+              <option value="0">All commodities (computed routes)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="sort-select">Rank by</label>
+            <select id="sort-select">
+              <option value="trip">Profit per trip</option>
+              <option value="scu">Profit per SCU</option>
+            </select>
+          </div>
+          <p id="route-meta" class="help">Routes load here.</p>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Best routes</h2>
+          <span id="route-count" class="muted"></span>
+        </div>
+        <div id="route-notes" class="notice notice-info" hidden></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Commodity</th>
+                <th>Buy at</th>
+                <th>Sell at</th>
+                <th class="num">Buy / SCU</th>
+                <th class="num">Sell / SCU</th>
+                <th class="num">Profit / SCU</th>
+                <th class="num">Haul (SCU)</th>
+                <th class="num">Run cost</th>
+                <th class="num">Run profit</th>
+                <th class="num">Profit / trip</th>
+              </tr>
+            </thead>
+            <tbody id="routes-body">
+              <tr><td colspan="11" class="empty">Loading routes...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="help">"Run" uses your budget. "Profit / trip" assumes full cargo, limited by reported stock and demand. Stock and demand are player reports, so check the terminal in game.</p>
+      </article>
+
+      <article class="card" id="uex-routes-card" hidden>
+        <div class="card-head">
+          <h2>UEX common routes: <span id="uex-commodity-name"></span></h2>
+          <span class="muted">From UEX /commodities_routes</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Buy at</th>
+                <th>Sell at</th>
+                <th class="num">Buy / SCU</th>
+                <th class="num">Sell / SCU</th>
+                <th class="num">Profit / SCU</th>
+                <th class="num">Haul (SCU)</th>
+                <th class="num">Run cost</th>
+                <th class="num">Run profit</th>
+                <th>UEX</th>
+              </tr>
+            </thead>
+            <tbody id="uex-routes-body"></tbody>
+          </table>
+        </div>
+        <p class="help">These are UEX's own "common route" entries. Haul, run cost and run profit are recalculated for your cargo and budget.</p>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Commodity prices</h2>
+          <span id="commodity-count" class="muted"></span>
+        </div>
+        <div class="form-row inline">
+          <label for="commodity-search">Search</label>
+          <input id="commodity-search" type="search" placeholder="Type a commodity name, for example Gold">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Commodity</th>
+                <th class="num">Best buy / SCU</th>
+                <th>Buy at</th>
+                <th class="num">Best sell / SCU</th>
+                <th>Sell at</th>
+                <th class="num">Margin / SCU</th>
+                <th class="num">Average buy</th>
+                <th class="num">Average sell</th>
+              </tr>
+            </thead>
+            <tbody id="commodities-body">
+              <tr><td colspan="8" class="empty">Loading commodity prices...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="help">Best buy is the cheapest terminal that sells this commodity. Best sell is the terminal that pays the most.</p>
+      </article>
+    </section>
+
+    <!-- ================= LOADOUTS ================= -->
+    <section id="tab-loadouts" class="panel" role="tabpanel" hidden>
+      <div id="loadouts-status" class="notice notice-info" hidden></div>
+      <div id="loadouts-warnings" class="notice notice-warn" hidden></div>
+      <div id="loadouts-notes" class="notice notice-info" hidden></div>
+
+      <div class="grid-2">
+        <article class="card">
+          <h2>Pick your ship</h2>
+          <p class="help">This shows the ship cargo and crew from UEX. UEX does not list slot sizes for each ship, so this app does not claim which part fits. Use the size filter to narrow the list.</p>
+          <div class="form-row">
+            <label for="loadout-ship">Ship or ground vehicle</label>
+            <select id="loadout-ship">
+              <option value="">Pick a ship...</option>
+            </select>
+          </div>
+          <div id="ship-info" class="ship-info">No ship picked yet.</div>
+        </article>
+
+        <article class="card">
+          <h2>Filters</h2>
+          <div class="form-row">
+            <label for="slot-size">Component size</label>
+            <select id="slot-size">
+              <option value="">Any size</option>
+              <option value="1">Size 1</option>
+              <option value="2">Size 2</option>
+              <option value="3">Size 3</option>
+              <option value="4">Size 4</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="item-search">Search items</label>
+            <input id="item-search" type="search" placeholder="Type an item name or maker">
+          </div>
+          <p class="help">Gear such as armor and personal weapons often has no component size. Keep "Any size" for those slots.</p>
+        </article>
+      </div>
+
+      <article class="card">
+        <h2>Slots</h2>
+        <div id="slot-buttons" class="chips"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2 id="slot-title">Items</h2>
+          <span id="slot-count" class="muted"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Maker</th>
+                <th>Size</th>
+                <th>Class</th>
+                <th class="num">Cheapest</th>
+                <th>Where to buy (aUEC)</th>
+              </tr>
+            </thead>
+            <tbody id="loadout-body">
+              <tr><td colspan="6" class="empty">Loading loadout data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="help">Prices are from player reports on UEX. "Not listed" means UEX has no size for that item. A dash means UEX has no shop price for it yet.</p>
+      </article>
+    </section>
+
+    <!-- ================= NEW CONTENT ================= -->
+    <section id="tab-newcontent" class="panel" role="tabpanel" hidden>
+      <div id="nc-root">
+        <div class="notice notice-info">Loading guide...</div>
+      </div>
+    </section>
+  </main>
+
+  <div id="modal-settings" class="modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="card-head">
+        <h2 id="settings-title">Settings: UEX token</h2>
+        <button id="btn-close-settings" class="btn btn-ghost" type="button">Close</button>
+      </div>
+      <p>Most UEX data loads without a token. UEX may slow down or block heavy use, so it is best to add your own free token.</p>
+      <ol class="steps">
+        <li>Open <a href="https://uexcorp.space/api/apps" target="_blank" rel="noopener">uexcorp.space/api/apps</a>.</li>
+        <li>Sign in, or sign up for a free account.</li>
+        <li>Make a new app.</li>
+        <li>Copy the access token.</li>
+        <li>Paste it below and click Save token.</li>
+      </ol>
+      <p class="help">The token is saved only on this PC in <code>data\settings.json</code>. It is kept out of git. The app only sends it to UEX.</p>
+      <div class="form-row">
+        <label for="token-input">UEX access token</label>
+        <input id="token-input" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your token here">
+      </div>
+      <div class="modal-actions">
+        <button id="btn-save-token" class="btn" type="button">Save token</button>
+        <button id="btn-clear-token" class="btn btn-ghost" type="button">Remove token</button>
+      </div>
+      <p id="settings-status" class="help"></p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="/app.js"></script>
+</body>
+</html>

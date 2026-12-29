@@ -1,0 +1,7 @@
+# Star Citizen Helper website: static page in web/ plus Netlify Functions.
+[build]
+  publish = "web"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"

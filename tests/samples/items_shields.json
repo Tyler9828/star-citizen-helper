@@ -1,0 +1,9 @@
+{
+  "status": "ok",
+  "http_code": 200,
+  "data": [
+    {"id": 155, "id_parent": 0, "id_category": 23, "id_company": 217, "id_vehicle": 0, "name": "Umbra", "section": "Systems", "category": "Shield Generators", "company_name": "Ascension Astro", "size": "2", "slug": "umbra", "game_version": "4.0.1"},
+    {"id": 156, "id_parent": 0, "id_category": 23, "id_company": 53, "id_vehicle": 0, "name": "6SA 'Arbiter'", "section": "Systems", "category": "Shield Generators", "company_name": "Behring Applied Technology", "size": "1", "slug": "6sa-arbiter", "game_version": "4.9"},
+    {"id": 500, "id_parent": 0, "id_category": 23, "id_company": 0, "id_vehicle": 0, "name": "Test Shield No Size", "section": "Systems", "category": "Shield Generators", "company_name": null, "size": null, "game_version": "5.0.0"}
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "status": "ok",
+  "http_code": 200,
+  "data": [
+    {"id": 1, "name": "Agricium", "code": "AGRI", "kind": "Metal", "price_buy": 8026.5, "price_sell": 9724, "is_buyable": 1, "is_sellable": 1, "is_illegal": 0},
+    {"id": 5, "name": "Aluminum", "code": "ALUM", "kind": "Metal", "price_buy": 1050, "price_sell": 1300, "is_buyable": 1, "is_sellable": 1, "is_illegal": 0},
+    {"id": 9, "name": "WiDoW", "code": "WIDOW", "kind": null, "price_buy": null, "price_sell": "2200", "is_buyable": 0, "is_sellable": 1, "is_illegal": 1}
+  ]
+}

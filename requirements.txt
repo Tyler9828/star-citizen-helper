@@ -1,0 +1,6 @@
+# Runtime: no third-party packages.
+# Star Citizen Helper uses only the Python standard library (3.12 or newer).
+# Python 3.14.5 is installed on Tyler-PC.
+#
+# The app talks to the free UEX API 2.0 with urllib.
+# There is no build step and no .exe yet. See PLAN.md.

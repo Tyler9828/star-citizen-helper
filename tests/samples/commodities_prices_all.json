@@ -1,0 +1,14 @@
+{
+  "status": "ok",
+  "http_code": 200,
+  "data": [
+    {"id": 1, "id_commodity": 1, "id_terminal": 85, "price_buy": 8721, "price_buy_avg": 8700, "price_sell": 0, "price_sell_avg": 9724, "scu_buy": 58, "scu_buy_avg": 60, "scu_sell_stock": 0, "scu_sell_stock_avg": 0, "scu_sell": 0, "scu_sell_avg": 0, "status_buy": 3, "status_sell": 0, "container_sizes": "1,2,4,8,16,24,32", "quality": 0, "date_added": 1703514825, "date_modified": 1798400000, "commodity_name": "Agricium", "terminal_name": "Shubin Mining Facility SMCa-8"},
+    {"id": 2, "id_commodity": 1, "id_terminal": 12, "price_buy": 0, "price_buy_avg": 0, "price_sell": 10000, "price_sell_avg": 10000, "scu_buy": 0, "scu_buy_avg": 0, "scu_sell_stock": 12, "scu_sell_stock_avg": 16, "scu_sell": 58, "scu_sell_avg": 58, "status_buy": 0, "status_sell": 1, "container_sizes": "1,2,4,8,16,24,32", "quality": 0, "date_added": 1703514825, "date_modified": 1798400100, "commodity_name": "Agricium", "terminal_name": "TDD Area 18"},
+    {"id": 3, "id_commodity": 1, "id_terminal": 300, "price_buy": 0, "price_sell": 9600, "scu_buy": 0, "scu_sell": 0, "container_sizes": "1,2,4,8", "date_modified": 1798400200, "commodity_name": "Agricium", "terminal_name": "TDD Levski"},
+    {"id": 4, "id_commodity": 5, "id_terminal": 12, "price_buy": 1050, "price_sell": 0, "scu_buy": 0, "scu_sell": 0, "container_sizes": "1,2,4,8,16,24,32", "date_modified": 1798400300, "commodity_name": "Aluminum", "terminal_name": "TDD Area 18"},
+    {"id": 5, "id_commodity": 5, "id_terminal": 85, "price_buy": 0, "price_sell": 1340, "scu_buy": 0, "scu_sell": 20, "container_sizes": "1,2,4,8,16,24,32", "date_modified": 1798400400, "commodity_name": "Aluminum", "terminal_name": "Shubin Mining Facility SMCa-8"},
+    {"id": 6, "id_commodity": 5, "id_terminal": 85, "price_buy": 2000, "price_sell": 0, "scu_buy": 10, "scu_sell": 0, "container_sizes": "1,2,4,8", "date_modified": 1798400500, "commodity_name": "Aluminum", "terminal_name": "Shubin Mining Facility SMCa-8"},
+    {"id": 7, "id_commodity": 9, "id_terminal": 301, "price_buy": 500, "price_sell": 700, "scu_buy": 10, "scu_sell": 10, "container_sizes": "1,2", "date_modified": 1798400600, "commodity_name": "WiDoW", "terminal_name": "People's Service Station Lambda"},
+    {"id": 8, "id_commodity": 9, "id_terminal": 300, "price_buy": 0, "price_sell": 900, "scu_buy": 0, "scu_sell": 10, "container_sizes": "1,2", "date_modified": 1798400700, "commodity_name": "WiDoW", "terminal_name": "TDD Levski"}
+  ]
+}

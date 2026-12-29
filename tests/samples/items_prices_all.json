@@ -1,0 +1,10 @@
+{
+  "status": "ok",
+  "http_code": 200,
+  "data": [
+    {"id": 1, "id_item": 156, "id_category": 23, "id_terminal": 114, "price_buy": 30000, "price_sell": 0, "date_added": 1703520546, "date_modified": 1797666552, "item_name": "6SA 'Arbiter'", "item_uuid": "69eab676-9cc1-4e42-bacd-3fa9a78081ee", "terminal_name": "Dumper's Area 18"},
+    {"id": 2, "id_item": 156, "id_category": 23, "id_terminal": 260, "price_buy": 28500, "price_sell": 0, "date_added": 1703520546, "date_modified": 1797666600, "item_name": "6SA 'Arbiter'", "item_uuid": "69eab676-9cc1-4e42-bacd-3fa9a78081ee", "terminal_name": "Kel-To Aspire Grand"},
+    {"id": 3, "id_item": 155, "id_category": 23, "id_terminal": 114, "price_buy": null, "price_sell": 0, "date_modified": 1797666552, "item_name": "Umbra", "terminal_name": "Dumper's Area 18"},
+    {"id": 4, "id_item": 155, "id_category": 23, "id_terminal": 260, "price_buy": 64000, "price_sell": 0, "date_modified": 1797666700, "item_name": "Umbra", "terminal_name": "Kel-To Aspire Grand"}
+  ]
+}
