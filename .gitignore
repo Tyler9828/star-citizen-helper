@@ -24,6 +24,7 @@ dist/
 
 # Local editor and tool state
 .freebuff/
+.netlify/
 .vscode/
 .idea/
 

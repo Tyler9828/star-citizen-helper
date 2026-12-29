@@ -58,6 +58,54 @@ prices, and has a built-in New Content tab with a plain guide to Alpha 5.0.
   saw computed routes and the UEX common routes table.
 - Not checked: a real UEX token, and every filter or click path.
 
+## Website and team (done 2026-12-29)
+
+- [x] Team files added in the ELM Scan Tool / SPT Modding Team shape:
+      `TEAM.md`, short `AGENTS.md`, `agents/` (trading-analyst,
+      loadout-specialist, patch-guide-editor, web-dev, tester, reviewer),
+      and `skills/` (uex-api, trade-route-math, star-citizen-patches,
+      netlify-deploy, ui-plain-english).
+- [x] Static site in `web/` plus one Netlify Function in
+      `netlify/functions/api.mjs` (Node, Functions v2, path `/api/*`).
+      `netlify/lib/` holds the JS port of parsing, route math and the UEX
+      client with the same cache times as the local app.
+- [x] The browser uses the same `/api/...` paths. On the website the local
+      Settings box is hidden. The token is read only from the Netlify
+      environment variable `UEX_TOKEN` on the new site.
+- [x] New GitHub repo: https://github.com/Tyler9828/star-citizen-helper
+      (branch `main`). Local `data/` and `.netlify/` are not in git.
+- [x] New Netlify site: star-citizen-helper, id
+      d783484d-9f9a-4857-99c6-e3c8757dcda2, live at
+      https://star-citizen-helper.netlify.app/ . The old MW4 site
+      `sunny-pastelito-eceda6` was not touched.
+- [x] `UEX_TOKEN` set on the new site for production, deploy preview and
+      branch deploy.
+- [ ] Repo link in Netlify is not done yet. The Netlify GitHub App is not
+      installed on Tyler's GitHub account, so this needs Tyler's click:
+      open the project, click Link repository, allow the Netlify app, choose
+      `Tyler9828/star-citizen-helper` and branch `main`. After that a push
+      to `main` deploys by itself. Until then, deploys are manual with
+      `npx netlify-cli deploy --prod`.
+
+### Checks run on 2026-12-29
+
+- `python -m unittest discover -s tests -v`: 54 tests, OK.
+- `node --test tests-js/`: 7 tests, pass.
+- Local server on port 8765: `/`, `/style.css`, `/app.js`, `/api/status`,
+  `/api/trading/data`, `/api/newcontent` all 200, 209 commodities, 203 ships.
+- `npx netlify-cli dev` on port 8888 with `UEX_TOKEN`: all pages and API
+  paths 200 with live UEX data (209 commodities, 95 routes, 14 loadout
+  slots, 3411 items), token text not in any response.
+- Live site after deploy: `/`, `/style.css`, `/app.js`, `/api/status`,
+  `/api/trading/data`, `/api/trading/routes`, `/api/loadouts/data`,
+  `/api/newcontent` all 200. `/api/status` shows `has_token: true` and no
+  token text. Token text not in page source, JS or API replies.
+- Live browser check: Trading tab shows real prices and routes, Loadouts tab
+  loads 14 slots and 64 shield rows, New Content tab shows 25 checklist
+  items. Console shows no errors. Settings button is hidden on the site.
+- Not done: repo link click in Netlify (see above), so auto-deploy on push
+  to `main` is not yet tested.
+
 ## Not done yet (later, only when Tyler asks)
 
 - `.exe` wrapper. Use PyInstaller in a local `.venv`, or keep `Start.bat`.
