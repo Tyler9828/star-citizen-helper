@@ -14,16 +14,16 @@ LOADOUT_SLOTS = [
     {"key": "power_plants", "label": "Power plants", "group": "Ship components", "category_ids": [21]},
     {"key": "coolers", "label": "Coolers", "group": "Ship components", "category_ids": [19]},
     {"key": "quantum_drives", "label": "Quantum drives", "group": "Ship components", "category_ids": [22]},
-    {"key": "ship_guns", "label": "Ship guns", "group": "Ship components", "category_ids": [32]},
-    {"key": "missiles", "label": "Missiles", "group": "Ship components", "category_ids": [34]},
-    {"key": "turrets", "label": "Turrets", "group": "Ship components", "category_ids": [35]},
+    {"key": "ship_guns", "label": "Ship guns", "group": "Ship components", "category_ids": [32], "weapon": True},
+    {"key": "missiles", "label": "Missiles", "group": "Ship components", "category_ids": [34], "weapon": True},
+    {"key": "turrets", "label": "Turrets", "group": "Ship components", "category_ids": [35], "weapon": True},
     {"key": "helmets", "label": "Helmets", "group": "Gear", "category_ids": [3]},
     {"key": "torso", "label": "Torso armor", "group": "Gear", "category_ids": [5]},
     {"key": "arms", "label": "Arms armor", "group": "Gear", "category_ids": [1]},
     {"key": "legs", "label": "Legs armor", "group": "Gear", "category_ids": [4]},
     {"key": "undersuits", "label": "Undersuits", "group": "Gear", "category_ids": [24]},
     {"key": "backpacks", "label": "Backpacks", "group": "Gear", "category_ids": [2]},
-    {"key": "personal_weapons", "label": "Personal weapons", "group": "Gear", "category_ids": [18]},
+    {"key": "personal_weapons", "label": "Personal weapons", "group": "Gear", "category_ids": [18], "weapon": True},
 ]
 
 MAX_OFFERS_PER_ITEM = 6
@@ -180,6 +180,7 @@ def parse_items(rows) -> list[dict]:
             {
                 "id": whole(row.get("id")),
                 "name": text(row.get("name")),
+                "uuid": text(row.get("uuid")),
                 "category_id": whole(row.get("id_category")),
                 "category": text(row.get("category")),
                 "section": text(row.get("section")),
@@ -340,8 +341,21 @@ def offers_by_item(price_rows) -> dict[int, list[dict]]:
     return offers
 
 
-def build_slot_items(slot: dict, items_by_category: dict[int, list[dict]], offers: dict[int, list[dict]]) -> list[dict]:
-    """Build one Loadouts slot list with shop offers per item."""
+def build_slot_items(
+    slot: dict,
+    items_by_category: dict[int, list[dict]],
+    offers: dict[int, list[dict]],
+    weapon_stats: dict | None = None,
+) -> list[dict]:
+    """Build one Loadouts slot list with shop offers per item.
+
+    Weapon slots also get damage, dps, weapon_type and dps_rank from the
+    Star Citizen Wiki API index (weapon_stats). Other slots keep the same
+    fields as before.
+    """
+    from . import wiki
+
+    is_weapon = bool(slot.get("weapon"))
     rows = []
     seen = set()
     for category_id in slot["category_ids"]:
@@ -350,19 +364,26 @@ def build_slot_items(slot: dict, items_by_category: dict[int, list[dict]], offer
                 continue
             seen.add(item["id"])
             item_offers = offers.get(item["id"], [])
-            rows.append(
-                {
-                    "id": item["id"],
-                    "name": item["name"],
-                    "company": item["company_name"],
-                    "size": item["size"],
-                    "category": item["category"],
-                    "section": item["section"],
-                    "price_min": item_offers[0]["price"] if item_offers else 0.0,
-                    "offers": item_offers[:MAX_OFFERS_PER_ITEM],
-                    "offer_count": len(item_offers),
-                    "updated": item_offers[0]["updated"] if item_offers else 0,
-                }
-            )
+            row = {
+                "id": item["id"],
+                "name": item["name"],
+                "company": item["company_name"],
+                "size": item["size"],
+                "category": item["category"],
+                "section": item["section"],
+                "price_min": item_offers[0]["price"] if item_offers else 0.0,
+                "offers": item_offers[:MAX_OFFERS_PER_ITEM],
+                "offer_count": len(item_offers),
+                "updated": item_offers[0]["updated"] if item_offers else 0,
+            }
+            if is_weapon:
+                info = wiki.lookup(weapon_stats, item.get("uuid"), item.get("name")) if weapon_stats else None
+                row["damage"] = info.get("damage") if info else None
+                row["dps"] = info.get("dps") if info else None
+                row["weapon_type"] = info.get("weapon_type") if info else ""
+                row["dps_rank"] = None
+            rows.append(row)
+    if is_weapon:
+        wiki.rank_by_dps(rows)
     rows.sort(key=lambda r: (0 if r["price_min"] > 0 else 1, r["price_min"] or 0.0, r["name"].lower()))
     return rows

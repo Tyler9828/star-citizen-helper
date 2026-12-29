@@ -6,6 +6,7 @@ import { createRequire } from "node:module";
 import * as uex from "../lib/uex.mjs";
 import * as parse from "../lib/parse.mjs";
 import * as routes from "../lib/routes.mjs";
+import * as wiki from "../lib/wiki.mjs";
 
 const require = createRequire(import.meta.url);
 const CONTENT_FILE = require("../../content/new_content.json");
@@ -187,6 +188,14 @@ async function mapLimit(items, limit, fn) {
   return results;
 }
 
+async function optionalWeaponStats() {
+  try {
+    return [await wiki.weaponStats(), null];
+  } catch (err) {
+    return [null, String(err.message || err)];
+  }
+}
+
 async function apiLoadoutsData() {
   const categoryIds = [];
   for (const slot of parse.LOADOUT_SLOTS) {
@@ -201,9 +210,16 @@ async function apiLoadoutsData() {
     return [cid, res];
   });
   const vehPromise = optionalResource("vehicles");
+  const wikiPromise = optionalWeaponStats();
 
-  const [priceRes, catPairs, vehPair] = await Promise.all([pricePromise, catPromise, vehPromise]);
+  const [priceRes, catPairs, vehPair, wikiPair] = await Promise.all([
+    pricePromise,
+    catPromise,
+    vehPromise,
+    wikiPromise,
+  ]);
   const [vehiclesRes, vehiclesError] = vehPair;
+  const [weaponStatsRes, wikiError] = wikiPair;
 
   const categoryItems = {};
   const categoryUpdated = {};
@@ -217,12 +233,13 @@ async function apiLoadoutsData() {
 
   const slots = [];
   for (const slot of parse.LOADOUT_SLOTS) {
-    const items = parse.buildSlotItems(slot, categoryItems, offers);
+    const items = parse.buildSlotItems(slot, categoryItems, offers, weaponStatsRes);
     const priced = items.filter((item) => item.price_min > 0).length;
     slots.push({
       key: slot.key,
       label: slot.label,
       group: slot.group,
+      weapon: Boolean(slot.weapon),
       items,
       item_count: items.length,
       priced_count: priced,
@@ -241,6 +258,10 @@ async function apiLoadoutsData() {
   ];
   const warnings = staleWarnings(["Item prices", priceRes]);
   if (vehiclesError) warnings.push("Ship list: " + vehiclesError);
+  if (wikiError) warnings.push("Weapon damage data: " + wikiError);
+  else if (weaponStatsRes && weaponStatsRes.stale) {
+    warnings.push("Weapon damage data: " + (weaponStatsRes.error || "showing saved data."));
+  }
 
   const updatedValues = Object.values(categoryUpdated);
   return {

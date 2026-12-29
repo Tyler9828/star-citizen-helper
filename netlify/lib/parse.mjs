@@ -2,22 +2,24 @@
 // UEX data has nulls, numbers stored as text, and missing keys. Every helper
 // here accepts that and never throws on a bad field.
 
+import * as wiki from "./wiki.mjs";
+
 // UEX category ids for the Loadouts tab. Checked against /categories on 2026-12-28.
 export const LOADOUT_SLOTS = [
   { key: "shields", label: "Shields", group: "Ship components", category_ids: [23] },
   { key: "power_plants", label: "Power plants", group: "Ship components", category_ids: [21] },
   { key: "coolers", label: "Coolers", group: "Ship components", category_ids: [19] },
   { key: "quantum_drives", label: "Quantum drives", group: "Ship components", category_ids: [22] },
-  { key: "ship_guns", label: "Ship guns", group: "Ship components", category_ids: [32] },
-  { key: "missiles", label: "Missiles", group: "Ship components", category_ids: [34] },
-  { key: "turrets", label: "Turrets", group: "Ship components", category_ids: [35] },
+  { key: "ship_guns", label: "Ship guns", group: "Ship components", category_ids: [32], weapon: true },
+  { key: "missiles", label: "Missiles", group: "Ship components", category_ids: [34], weapon: true },
+  { key: "turrets", label: "Turrets", group: "Ship components", category_ids: [35], weapon: true },
   { key: "helmets", label: "Helmets", group: "Gear", category_ids: [3] },
   { key: "torso", label: "Torso armor", group: "Gear", category_ids: [5] },
   { key: "arms", label: "Arms armor", group: "Gear", category_ids: [1] },
   { key: "legs", label: "Legs armor", group: "Gear", category_ids: [4] },
   { key: "undersuits", label: "Undersuits", group: "Gear", category_ids: [24] },
   { key: "backpacks", label: "Backpacks", group: "Gear", category_ids: [2] },
-  { key: "personal_weapons", label: "Personal weapons", group: "Gear", category_ids: [18] },
+  { key: "personal_weapons", label: "Personal weapons", group: "Gear", category_ids: [18], weapon: true },
 ];
 
 export const MAX_OFFERS_PER_ITEM = 6;
@@ -165,6 +167,7 @@ export function parseItems(rows) {
     out.push({
       id: whole(row.id),
       name: text(row.name),
+      uuid: text(row.uuid),
       category_id: whole(row.id_category),
       category: text(row.category),
       section: text(row.section),
@@ -331,15 +334,16 @@ export function offersByItem(priceRows) {
   return offers;
 }
 
-export function buildSlotItems(slot, itemsByCategory, offers) {
+export function buildSlotItems(slot, itemsByCategory, offers, weaponStats = null) {
   const rows = [];
   const seen = new Set();
+  const isWeapon = Boolean(slot.weapon);
   for (const categoryId of slot.category_ids) {
     for (const item of itemsByCategory[categoryId] || []) {
       if (seen.has(item.id)) continue;
       seen.add(item.id);
       const itemOffers = offers.get(item.id) || [];
-      rows.push({
+      const row = {
         id: item.id,
         name: item.name,
         company: item.company_name,
@@ -350,9 +354,18 @@ export function buildSlotItems(slot, itemsByCategory, offers) {
         offers: itemOffers.slice(0, MAX_OFFERS_PER_ITEM),
         offer_count: itemOffers.length,
         updated: itemOffers.length ? itemOffers[0].updated : 0,
-      });
+      };
+      if (isWeapon) {
+        const info = weaponStats ? wiki.lookup(weaponStats, item.uuid, item.name) : null;
+        row.damage = info && info.damage !== undefined ? info.damage : null;
+        row.dps = info && info.dps !== undefined ? info.dps : null;
+        row.weapon_type = info && info.weapon_type ? info.weapon_type : "";
+        row.dps_rank = null;
+      }
+      rows.push(row);
     }
   }
+  if (isWeapon) wiki.rankByDps(rows);
   rows.sort((a, b) => {
     const ap = a.price_min > 0 ? 0 : 1;
     const bp = b.price_min > 0 ? 0 : 1;

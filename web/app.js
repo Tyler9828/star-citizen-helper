@@ -73,18 +73,41 @@
   ];
 
   const LOADOUT_COLUMNS = [
-    { key: "name", type: "text" },
-    { key: "company", type: "text", get: (r) => (r.company ? r.company : null) },
-    { key: "size", type: "number", get: (r) => (r.size !== "" && isFinite(Number(r.size)) ? Number(r.size) : null) },
-    { key: "category", type: "text" },
-    { key: "price_min", type: "number", firstDir: "asc", get: (r) => (r.price_min > 0 ? r.price_min : null) },
+    { key: "name", label: "Item", type: "text" },
+    { key: "company", label: "Maker", type: "text", get: (r) => (r.company ? r.company : null) },
+    { key: "size", label: "Size", type: "number", get: (r) => (r.size !== "" && isFinite(Number(r.size)) ? Number(r.size) : null) },
+    { key: "category", label: "Class", type: "text" },
+    { key: "price_min", label: "Cheapest", type: "number", firstDir: "asc", get: (r) => (r.price_min > 0 ? r.price_min : null) },
   ];
 
+  // Weapon lists (ship guns, personal weapons, missiles, turrets) get these.
+  const WEAPON_COLUMNS = [
+    { key: "name", label: "Item", type: "text" },
+    { key: "company", label: "Maker", type: "text", get: (r) => (r.company ? r.company : null) },
+    { key: "size", label: "Size", type: "number", get: (r) => (r.size !== "" && isFinite(Number(r.size)) ? Number(r.size) : null) },
+    { key: "price_min", label: "Price", type: "number", firstDir: "asc", get: (r) => (r.price_min > 0 ? r.price_min : null) },
+    { key: "damage", label: "Damage", type: "number", firstDir: "desc", get: (r) => (typeof r.damage === "number" ? r.damage : null) },
+    { key: "dps", label: "DPS", type: "number", firstDir: "desc", get: (r) => (typeof r.dps === "number" ? r.dps : null) },
+    { key: "weapon_type", label: "Type", type: "text", get: (r) => (r.weapon_type ? r.weapon_type : null) },
+    { key: "dps_rank", label: "Rank by DPS", type: "number", firstDir: "asc", get: (r) => (typeof r.dps_rank === "number" ? r.dps_rank : null) },
+  ];
+
+  function currentLoadoutSlot() {
+    const data = state.loadouts;
+    if (!data) return null;
+    return (data.slots || []).find((s) => s.key === state.slotKey) || (data.slots || [])[0] || null;
+  }
+
+  function loadoutColumns() {
+    const slot = currentLoadoutSlot();
+    return slot && slot.weapon ? WEAPON_COLUMNS : LOADOUT_COLUMNS;
+  }
+
   const SORT_TABLES = {
-    "routes-table": { stateKey: "routes", columns: ROUTE_COLUMNS, render: renderRoutes },
-    "uex-routes-table": { stateKey: "uexRoutes", columns: UEX_ROUTE_COLUMNS, render: renderUexRoutes },
-    "commodities-table": { stateKey: "commodities", columns: COMMODITY_COLUMNS, render: renderCommodities },
-    "loadout-table": { stateKey: "loadouts", columns: LOADOUT_COLUMNS, render: renderSlot },
+    "routes-table": { stateKey: "routes", columns: () => ROUTE_COLUMNS, render: renderRoutes },
+    "uex-routes-table": { stateKey: "uexRoutes", columns: () => UEX_ROUTE_COLUMNS, render: renderUexRoutes },
+    "commodities-table": { stateKey: "commodities", columns: () => COMMODITY_COLUMNS, render: renderCommodities },
+    "loadout-table": { stateKey: "loadouts", columns: loadoutColumns, render: renderSlot },
   };
 
   function updateSortHeaders() {
@@ -94,44 +117,53 @@
       const cfg = SORT_TABLES[tableId];
       const cur = state.sort[cfg.stateKey];
       $$("thead th[data-sort]", table).forEach((th) => {
+        th.classList.add("sortable");
+        th.tabIndex = 0;
+        let arrow = $(".sort-arrow", th);
+        if (!arrow) {
+          arrow = document.createElement("span");
+          arrow.className = "sort-arrow";
+          arrow.setAttribute("aria-hidden", "true");
+          th.appendChild(arrow);
+        }
         const active = th.dataset.sort === cur.key;
-        const arrow = $(".sort-arrow", th);
         th.classList.toggle("is-sorted", active);
         th.setAttribute("aria-sort", active ? (cur.dir === "asc" ? "ascending" : "descending") : "none");
-        if (arrow) arrow.textContent = active ? (cur.dir === "asc" ? "\u25B2" : "\u25BC") : "";
+        arrow.textContent = active ? (cur.dir === "asc" ? "\u25B2" : "\u25BC") : "";
       });
     });
   }
 
+  function activateSortHeader(th) {
+    const table = th.closest("table");
+    const cfg = table && SORT_TABLES[table.id];
+    if (!cfg) return;
+    const key = th.dataset.sort;
+    const col = cfg.columns().find((c) => c.key === key);
+    if (!col) return;
+    const firstDir = col.firstDir || (col.type === "number" ? "desc" : "asc");
+    state.sort[cfg.stateKey] = SchSort.nextSort(state.sort[cfg.stateKey], key, firstDir);
+    updateSortHeaders();
+    cfg.render();
+  }
+
   function bindSortableHeaders() {
-    $$("table thead th[data-sort]").forEach((th) => {
-      if (th.dataset.sortBound) return;
-      th.dataset.sortBound = "1";
-      th.classList.add("sortable");
-      th.tabIndex = 0;
-      const arrow = document.createElement("span");
-      arrow.className = "sort-arrow";
-      arrow.setAttribute("aria-hidden", "true");
-      th.appendChild(arrow);
-      const activate = () => {
-        const table = th.closest("table");
-        const cfg = table && SORT_TABLES[table.id];
-        if (!cfg) return;
-        const key = th.dataset.sort;
-        const col = cfg.columns.find((c) => c.key === key);
-        if (!col) return;
-        const firstDir = col.firstDir || (col.type === "number" ? "desc" : "asc");
-        state.sort[cfg.stateKey] = SchSort.nextSort(state.sort[cfg.stateKey], key, firstDir);
-        updateSortHeaders();
-        cfg.render();
-      };
-      th.addEventListener("click", activate);
-      th.addEventListener("keydown", (ev) => {
-        if (ev.key === "Enter" || ev.key === " ") {
-          ev.preventDefault();
-          activate();
-        }
-      });
+    if (document.body.dataset.sortBound) {
+      updateSortHeaders();
+      return;
+    }
+    document.body.dataset.sortBound = "1";
+    document.addEventListener("click", (ev) => {
+      const th = ev.target && ev.target.closest ? ev.target.closest("th[data-sort]") : null;
+      if (th) activateSortHeader(th);
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Enter" && ev.key !== " ") return;
+      const th = ev.target && ev.target.closest ? ev.target.closest("th[data-sort]") : null;
+      if (th) {
+        ev.preventDefault();
+        activateSortHeader(th);
+      }
     });
     updateSortHeaders();
   }
@@ -153,6 +185,12 @@
 
   function auec(value) {
     return fmtNum(Math.round(Number(value) || 0)) + " aUEC";
+  }
+
+  function fmtStat(value) {
+    if (typeof value !== "number" || !isFinite(value)) return "n/a";
+    const rounded = Math.round(value);
+    return Math.abs(value - rounded) < 0.05 ? fmtNum(value, 0) : fmtNum(value, 1);
   }
 
   function timeText(unix) {
@@ -586,10 +624,42 @@
     $$(".chip", wrap).forEach((btn) => {
       btn.addEventListener("click", () => {
         state.slotKey = btn.dataset.slot;
+        state.sort.loadouts = { key: "price_min", dir: "asc" };
         $$(".chip", wrap).forEach((b) => b.classList.toggle("is-active", b === btn));
         renderSlot();
       });
     });
+  }
+
+  function renderLoadoutHead(cols) {
+    const head = $("#loadout-head");
+    if (!head) return;
+    head.innerHTML = "<tr>" + cols.map((c) => (
+      '<th data-sort="' + esc(c.key) + '"' + (c.type === "number" ? ' class="num"' : "") + ">" +
+      esc(c.label) + '<span class="sort-arrow" aria-hidden="true"></span></th>'
+    )).join("") + "<th>Where to buy (aUEC)</th></tr>";
+    updateSortHeaders();
+  }
+
+  function renderWeaponNote(slot, isWeapon) {
+    const note = $("#loadout-weapon-note");
+    if (!note) return;
+    if (!isWeapon) {
+      note.hidden = true;
+      note.innerHTML = "";
+      return;
+    }
+    let text = 'Damage and DPS numbers come from the <a href="https://api.star-citizen.wiki/" target="_blank" rel="noopener">Star Citizen Wiki API</a>, checked 2026-12-29. ' +
+      "They are for the item in its stock setup. Actual DPS depends on the ship's power and heat. " +
+      '"n/a" means the wiki has no number for that item yet.';
+    if (slot.key === "missiles") {
+      text += " Missiles are one-shot, so DPS does not apply and DPS and Rank by DPS show n/a.";
+    }
+    if (slot.key === "turrets") {
+      text += " Turret mounts have no damage numbers of their own, so Damage, DPS and Rank by DPS show n/a.";
+    }
+    note.innerHTML = "<p>" + text + "</p>";
+    note.hidden = false;
   }
 
   function renderSlot() {
@@ -597,6 +667,10 @@
     if (!data) return;
     const slot = (data.slots || []).find((s) => s.key === state.slotKey) || (data.slots || [])[0];
     if (!slot) return;
+    const isWeapon = Boolean(slot.weapon);
+    const cols = isWeapon ? WEAPON_COLUMNS : LOADOUT_COLUMNS;
+    renderLoadoutHead(cols);
+    renderWeaponNote(slot, isWeapon);
     const size = $("#slot-size").value;
     const q = ($("#item-search").value || "").trim().toLowerCase();
     let items = (slot.items || []).slice();
@@ -605,17 +679,18 @@
       items = items.filter((it) => (
         it.name.toLowerCase().includes(q) ||
         it.company.toLowerCase().includes(q) ||
-        it.category.toLowerCase().includes(q)
+        it.category.toLowerCase().includes(q) ||
+        (it.weapon_type || "").toLowerCase().includes(q)
       ));
     }
-    items = SchSort.sortRows(items, LOADOUT_COLUMNS, state.sort.loadouts);
+    items = SchSort.sortRows(items, cols, state.sort.loadouts);
     const total = items.length;
     const shown = items.slice(0, 250);
     $("#slot-title").textContent = slot.label;
     $("#slot-count").textContent = "Showing " + shown.length + " of " + total + " items" + (size ? " (size " + size + ")" : "");
     const body = $("#loadout-body");
     if (!shown.length) {
-      body.innerHTML = '<tr><td colspan="6" class="empty">No items match these filters.' +
+      body.innerHTML = '<tr><td colspan="' + (cols.length + 1) + '" class="empty">No items match these filters.' +
         (size ? " Gear and weapons usually have no size; set the size filter back to Any size." : "") + "</td></tr>";
       return;
     }
@@ -627,12 +702,22 @@
         ? '<div class="cell-sub">+' + (it.offer_count - it.offers.length) + " more shops</div>"
         : "";
       const buyCell = offers ? (offers + more) : '<span class="cell-sub">No shop price in UEX yet</span>';
-      return "<tr>" +
-        '<td><span class="cell-main">' + esc(it.name) + "</span></td>" +
-        '<td><span class="cell-sub">' + esc(it.company || "-") + "</span></td>" +
-        '<td>' + (it.size ? "Size " + esc(it.size) : '<span class="cell-sub">Not listed</span>') + "</td>" +
+      const itemCell = '<td><span class="cell-main">' + esc(it.name) + "</span></td>";
+      const makerCell = '<td><span class="cell-sub">' + esc(it.company || "-") + "</span></td>";
+      const sizeCell = "<td>" + (it.size ? "Size " + esc(it.size) : '<span class="cell-sub">Not listed</span>') + "</td>";
+      const priceCell = '<td class="num' + (it.price_min > 0 ? " good" : "") + '">' + (it.price_min > 0 ? fmtNum(it.price_min) : "-") + "</td>";
+      if (isWeapon) {
+        return "<tr>" + itemCell + makerCell + sizeCell + priceCell +
+          '<td class="num">' + fmtStat(it.damage) + "</td>" +
+          '<td class="num">' + fmtStat(it.dps) + "</td>" +
+          "<td>" + (it.weapon_type ? esc(it.weapon_type) : '<span class="cell-sub">Not listed</span>') + "</td>" +
+          '<td class="num">' + (typeof it.dps_rank === "number" ? "#" + it.dps_rank : '<span class="cell-sub">n/a</span>') + "</td>" +
+          "<td>" + buyCell + "</td>" +
+          "</tr>";
+      }
+      return "<tr>" + itemCell + makerCell + sizeCell +
         "<td>" + esc(it.category || "-") + "</td>" +
-        '<td class="num' + (it.price_min > 0 ? " good" : "") + '">' + (it.price_min > 0 ? fmtNum(it.price_min) : "-") + "</td>" +
+        priceCell +
         "<td>" + buyCell + "</td>" +
         "</tr>";
     }).join("");

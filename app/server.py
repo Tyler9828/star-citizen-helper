@@ -17,7 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import __version__, content, parse, routes, uex
+from . import __version__, content, parse, routes, uex, wiki
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 STATIC_FILES = {
@@ -168,31 +168,40 @@ def api_loadouts_data() -> dict:
             if category_id not in category_ids:
                 category_ids.append(category_id)
 
+    def _optional_weapon_stats():
+        try:
+            return wiki.weapon_stats(), None
+        except wiki.WikiError as exc:
+            return None, str(exc)
+
     category_items: dict[int, list[dict]] = {}
     category_updated: dict[int, int] = {}
-    with ThreadPoolExecutor(max_workers=6) as pool:
+    with ThreadPoolExecutor(max_workers=8) as pool:
         f_price = pool.submit(uex.resource, "items_prices_all")
         f_cats = {cid: pool.submit(uex.items_for_category, cid) for cid in category_ids}
         f_veh = pool.submit(_optional_resource, "vehicles")
+        f_wiki = pool.submit(_optional_weapon_stats)
         price_res = f_price.result()
         for category_id, future in f_cats.items():
             res = future.result()
             category_items[category_id] = parse.parse_items(res["data"])
             category_updated[category_id] = res["fetched_at"]
         vehicles_res, vehicles_error = f_veh.result()
+        weapon_stats_res, wiki_error = f_wiki.result()
 
     prices = parse.parse_item_prices(price_res["data"])
     offers = parse.offers_by_item(prices)
 
     slots = []
     for slot in parse.LOADOUT_SLOTS:
-        items = parse.build_slot_items(slot, category_items, offers)
+        items = parse.build_slot_items(slot, category_items, offers, weapon_stats_res)
         priced = sum(1 for item in items if item["price_min"] > 0)
         slots.append(
             {
                 "key": slot["key"],
                 "label": slot["label"],
                 "group": slot["group"],
+                "weapon": bool(slot.get("weapon")),
                 "items": items,
                 "item_count": len(items),
                 "priced_count": priced,
@@ -212,6 +221,10 @@ def api_loadouts_data() -> dict:
     warnings = _stale_warnings(("Item prices", price_res))
     if vehicles_error:
         warnings.append("Ship list: " + vehicles_error)
+    if wiki_error:
+        warnings.append("Weapon damage data: " + wiki_error)
+    elif weapon_stats_res and weapon_stats_res.get("stale"):
+        warnings.append("Weapon damage data: " + (weapon_stats_res.get("error") or "showing saved data."))
 
     return {
         "slots": slots,
