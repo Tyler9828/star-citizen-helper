@@ -60,6 +60,26 @@ or you can set the `UEX_TOKEN` environment variable.
 - Pushing to `main` in the GitHub repo deploys the site by itself.
 - Deploy details and live link: see `PLAN.md` and `skills/netlify-deploy/SKILL.md`.
 
+## Ads and site settings
+
+All site settings are in one file: `web/config.js`.
+
+- To turn on ads, apply to Google AdSense for this site, then paste your
+  publisher ID in `web/config.js` -> `adsPublisherId` as
+  `ca-pub-1234567890123456`. That one edit turns on the 3 responsive ad
+  spots: a banner under the header, one below the results in each tab, and
+  one above the footer.
+- `adsEnabled` is the main on/off switch. `adSlots` holds optional numeric
+  ad unit slot IDs (leave `""` to use one responsive unit). `contactEmail`
+  is shown on the About page.
+- With the publisher ID empty: no Google scripts load and no ad boxes show.
+- Ads run on the public website only, never on the local app, and only
+  after the visitor clicks Accept on the cookie notice.
+- Also paste the same number without `ca-` in `web/ads.txt` in place of
+  `pub-XXXXXXXXXXXXXXXX` when AdSense approves the site.
+- Pages: `web/about.html`, `web/privacy.html`. Files: `web/ads.txt`,
+  `web/robots.txt`, `web/sitemap.xml`.
+
 ## What the 3 tabs do
 
 ### Trading
@@ -122,7 +142,7 @@ node --test tests-js/
 |---|---|
 | `Start.bat` | One-click start of the local app. |
 | `app/` | Local Python server, UEX client, parsing, routes, content loader. |
-| `web/` | The page: `index.html`, `style.css`, `app.js`. |
+| `web/` | The page: `index.html`, `style.css`, `app.js`, plus `config.js` (site settings), `ads.js` (ads and consent), `about.html`, `privacy.html`, `ads.txt`, `robots.txt`, `sitemap.xml`. |
 | `netlify.toml` | Netlify site config for the website. |
 | `netlify/functions/api.mjs` | Netlify Function: UEX proxy and JSON API. |
 | `netlify/lib/` | JS port of UEX client, parsing and route math. |

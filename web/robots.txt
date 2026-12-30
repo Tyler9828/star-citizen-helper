@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://star-citizen-helper.netlify.app/sitemap.xml

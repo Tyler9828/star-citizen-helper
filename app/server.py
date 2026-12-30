@@ -26,6 +26,13 @@ STATIC_FILES = {
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
     "/sort.js": ("sort.js", "text/javascript; charset=utf-8"),
     "/style.css": ("style.css", "text/css; charset=utf-8"),
+    "/config.js": ("config.js", "text/javascript; charset=utf-8"),
+    "/ads.js": ("ads.js", "text/javascript; charset=utf-8"),
+    "/ads.txt": ("ads.txt", "text/plain; charset=utf-8"),
+    "/robots.txt": ("robots.txt", "text/plain; charset=utf-8"),
+    "/sitemap.xml": ("sitemap.xml", "application/xml; charset=utf-8"),
+    "/about.html": ("about.html", "text/html; charset=utf-8"),
+    "/privacy.html": ("privacy.html", "text/html; charset=utf-8"),
 }
 DEFAULT_PORT = 8765
 MAX_CARGO_SCU = 2000

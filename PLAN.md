@@ -106,6 +106,28 @@ prices, and has a built-in New Content tab with a plain guide to Alpha 5.0.
 - Not done: repo link click in Netlify (see above), so auto-deploy on push
   to `main` is not yet tested.
 
+## Ads and legal pages (done 2026-12-29)
+
+- [x] One settings file: `web/config.js`. `adsPublisherId` holds the
+      Google AdSense publisher ID (`ca-pub-...`). `adsEnabled` is the main
+      switch. `adSlots` holds optional numeric unit slot IDs. `contactEmail`
+      is shown on the About page.
+- [x] 3 ad spots using standard responsive AdSense units: top banner under
+      the header (moves below the tabs on phone widths), one in-content
+      unit below the results in each tab, one above the footer.
+- [x] Ads load only on the public site, with a valid publisher ID, and
+      only after the visitor clicks Accept on the cookie notice. With the
+      ID empty: no Google scripts and no empty grey boxes. Local app stays
+      ad free.
+- [x] `web/ads.js` (ads, consent helper, contact email), `web/about.html`,
+      `web/privacy.html`, `web/ads.txt` (one placeholder line),
+      `web/robots.txt`, `web/sitemap.xml`. New meta descriptions and
+      canonical links.
+- [x] Local server `app/server.py` serves the new static files too.
+- [ ] Tyler still must apply to Google AdSense for this site, paste the ID
+      in `web/config.js` -> `adsPublisherId`, and replace
+      `pub-XXXXXXXXXXXXXXXX` in `web/ads.txt` with the same number.
+
 ## Not done yet (later, only when Tyler asks)
 
 - `.exe` wrapper. Use PyInstaller in a local `.venv`, or keep `Start.bat`.
