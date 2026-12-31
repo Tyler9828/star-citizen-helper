@@ -80,6 +80,26 @@
     { key: "price_min", label: "Cheapest", type: "number", firstDir: "asc", get: (r) => (r.price_min > 0 ? r.price_min : null) },
   ];
 
+  // Armor and personal gear get weight class and damage reduction from the wiki.
+  const GEAR_COLUMNS = [
+    { key: "name", label: "Item", type: "text" },
+    { key: "company", label: "Maker", type: "text", get: (r) => (r.company ? r.company : null) },
+    { key: "size", label: "Size", type: "number", get: (r) => (r.size !== "" && isFinite(Number(r.size)) ? Number(r.size) : null) },
+    { key: "weight_class", label: "Weight class", type: "text", get: (r) => (r.weight_class ? r.weight_class : null) },
+    { key: "damage_reduction", label: "Damage reduction", type: "number", firstDir: "desc", get: (r) => (typeof r.damage_reduction === "number" ? r.damage_reduction : null) },
+    { key: "category", label: "Part", type: "text" },
+    { key: "price_min", label: "Cheapest", type: "number", firstDir: "asc", get: (r) => (r.price_min > 0 ? r.price_min : null) },
+  ];
+
+  const WEIGHT_RANK = {
+    "Flight suit / undersuit": 1,
+    Light: 2,
+    Medium: 3,
+    Heavy: 4,
+    "Super heavy / specialized": 5,
+  };
+  const WEIGHT_ORDER = ["Flight suit / undersuit", "Light", "Medium", "Heavy", "Super heavy / specialized"];
+
   // Weapon lists (ship guns, personal weapons, missiles, turrets) get these.
   const WEAPON_COLUMNS = [
     { key: "name", label: "Item", type: "text" },
@@ -100,7 +120,9 @@
 
   function loadoutColumns() {
     const slot = currentLoadoutSlot();
-    return slot && slot.weapon ? WEAPON_COLUMNS : LOADOUT_COLUMNS;
+    if (slot && slot.weapon) return WEAPON_COLUMNS;
+    if (slot && slot.gear) return GEAR_COLUMNS;
+    return LOADOUT_COLUMNS;
   }
 
   const SORT_TABLES = {
@@ -554,6 +576,7 @@
       state.loadouts = data;
       renderLoadoutsMeta(data);
       fillLoadoutShips(data);
+      fillCoreArmorOptions(data);
       renderSlotButtons(data);
       renderSlot();
     } catch (e) {
@@ -582,6 +605,22 @@
     sel.innerHTML = '<option value="">Pick a ship...</option>' +
       '<optgroup label="Ships">' + ships.map(opt).join("") + "</optgroup>" +
       (ground.length ? '<optgroup label="Ground vehicles">' + ground.map(opt).join("") + "</optgroup>" : "");
+  }
+
+  function fillCoreArmorOptions(data) {
+    const sel = $("#core-armor");
+    if (!sel) return;
+    const torso = (data.slots || []).find((s) => s.key === "torso");
+    const items = ((torso && torso.items) || []).filter((it) => it.weight_class);
+    let html = '<option value="">Any core armor</option>';
+    WEIGHT_ORDER.forEach((cls) => {
+      const group = items.filter((it) => it.weight_class === cls).sort((a, b) => a.name.localeCompare(b.name));
+      if (!group.length) return;
+      html += '<optgroup label="' + esc(cls) + '">' + group.map((it) =>
+        '<option value="' + esc(it.id) + '" data-class="' + esc(cls) + '">' + esc(it.name) + " (" + esc(cls) + ")</option>"
+      ).join("") + "</optgroup>";
+    });
+    sel.innerHTML = html;
   }
 
   function renderShipInfo() {
@@ -674,26 +713,45 @@
     const slot = (data.slots || []).find((s) => s.key === state.slotKey) || (data.slots || [])[0];
     if (!slot) return;
     const isWeapon = Boolean(slot.weapon);
-    const cols = isWeapon ? WEAPON_COLUMNS : LOADOUT_COLUMNS;
+    const isGear = Boolean(slot.gear);
+    const isBackpacks = slot.key === "backpacks";
+    const cols = isWeapon ? WEAPON_COLUMNS : isGear ? GEAR_COLUMNS : LOADOUT_COLUMNS;
     renderLoadoutHead(cols);
     renderWeaponNote(slot, isWeapon);
+    const coreRow = $("#core-armor-row");
+    const coreHelp = $("#backpack-help");
+    if (coreRow) coreRow.hidden = !isBackpacks;
+    if (coreHelp) coreHelp.hidden = !isBackpacks;
+    const coreSel = $("#core-armor");
+    const coreOpt = isBackpacks && coreSel && coreSel.value ? coreSel.selectedOptions[0] : null;
+    const coreClass = coreOpt ? coreOpt.dataset.class : "";
     const size = $("#slot-size").value;
     const q = ($("#item-search").value || "").trim().toLowerCase();
     let items = (slot.items || []).slice();
+    if (isBackpacks && coreClass) {
+      const limit = WEIGHT_RANK[coreClass] || 0;
+      items = items.filter((it) => {
+        const rank = WEIGHT_RANK[it.weight_class] || 0;
+        return rank > 0 && rank <= limit;
+      });
+    }
     if (size) items = items.filter((it) => it.size === size);
     if (q) {
       items = items.filter((it) => (
         it.name.toLowerCase().includes(q) ||
         it.company.toLowerCase().includes(q) ||
         it.category.toLowerCase().includes(q) ||
-        (it.weapon_type || "").toLowerCase().includes(q)
+        (it.weapon_type || "").toLowerCase().includes(q) ||
+        (it.weight_class || "").toLowerCase().includes(q)
       ));
     }
     items = SchSort.sortRows(items, cols, state.sort.loadouts);
     const total = items.length;
     const shown = items.slice(0, 250);
     $("#slot-title").textContent = slot.label;
-    $("#slot-count").textContent = "Showing " + shown.length + " of " + total + " items" + (size ? " (size " + size + ")" : "");
+    $("#slot-count").textContent = "Showing " + shown.length + " of " + total + " items" +
+      (size ? " (size " + size + ")" : "") +
+      (isBackpacks && coreClass ? " (" + coreClass + " core or lighter)" : "");
     const body = $("#loadout-body");
     if (!shown.length) {
       body.innerHTML = '<tr><td colspan="' + (cols.length + 1) + '" class="empty">No items match these filters.' +
@@ -718,6 +776,15 @@
           '<td class="num">' + fmtStat(it.dps) + "</td>" +
           "<td>" + (it.weapon_type ? esc(it.weapon_type) : '<span class="cell-sub">Not listed</span>') + "</td>" +
           '<td class="num">' + (typeof it.dps_rank === "number" ? "#" + it.dps_rank : '<span class="cell-sub">n/a</span>') + "</td>" +
+          "<td>" + buyCell + "</td>" +
+          "</tr>";
+      }
+      if (isGear) {
+        const classCell = "<td>" + (it.weight_class ? esc(it.weight_class) : '<span class="cell-sub">Not listed</span>') + "</td>";
+        const drCell = '<td class="num">' + (typeof it.damage_reduction === "number" ? esc(it.damage_reduction) + "%" : '<span class="cell-sub">Not listed</span>') + "</td>";
+        return "<tr>" + itemCell + makerCell + sizeCell + classCell + drCell +
+          "<td>" + esc(it.category || "-") + "</td>" +
+          priceCell +
           "<td>" + buyCell + "</td>" +
           "</tr>";
       }
@@ -1019,6 +1086,8 @@
 
     $("#loadout-ship").addEventListener("change", renderShipInfo);
     $("#slot-size").addEventListener("change", renderSlot);
+    const coreArmorSel = $("#core-armor");
+    if (coreArmorSel) coreArmorSel.addEventListener("change", renderSlot);
     $("#item-search").addEventListener("input", () => {
       clearTimeout(state.searchTimer);
       state.searchTimer = setTimeout(renderSlot, 120);

@@ -13,12 +13,12 @@ export const LOADOUT_SLOTS = [
   { key: "ship_guns", label: "Ship guns", group: "Ship components", category_ids: [32], weapon: true },
   { key: "missiles", label: "Missiles", group: "Ship components", category_ids: [34], weapon: true },
   { key: "turrets", label: "Turrets", group: "Ship components", category_ids: [35], weapon: true },
-  { key: "helmets", label: "Helmets", group: "Gear", category_ids: [3] },
-  { key: "torso", label: "Torso armor", group: "Gear", category_ids: [5] },
-  { key: "arms", label: "Arms armor", group: "Gear", category_ids: [1] },
-  { key: "legs", label: "Legs armor", group: "Gear", category_ids: [4] },
-  { key: "undersuits", label: "Undersuits", group: "Gear", category_ids: [24] },
-  { key: "backpacks", label: "Backpacks", group: "Gear", category_ids: [2] },
+  { key: "helmets", label: "Helmets", group: "Gear", category_ids: [3], gear: true },
+  { key: "torso", label: "Torso armor", group: "Gear", category_ids: [5], gear: true },
+  { key: "arms", label: "Arms armor", group: "Gear", category_ids: [1], gear: true },
+  { key: "legs", label: "Legs armor", group: "Gear", category_ids: [4], gear: true },
+  { key: "undersuits", label: "Undersuits", group: "Gear", category_ids: [24], gear: true },
+  { key: "backpacks", label: "Backpacks", group: "Gear", category_ids: [2], gear: true },
   { key: "personal_weapons", label: "Personal weapons", group: "Gear", category_ids: [18], weapon: true },
 ];
 
@@ -334,10 +334,11 @@ export function offersByItem(priceRows) {
   return offers;
 }
 
-export function buildSlotItems(slot, itemsByCategory, offers, weaponStats = null) {
+export function buildSlotItems(slot, itemsByCategory, offers, weaponStats = null, armorStats = null) {
   const rows = [];
   const seen = new Set();
   const isWeapon = Boolean(slot.weapon);
+  const isGear = Boolean(slot.gear);
   for (const categoryId of slot.category_ids) {
     for (const item of itemsByCategory[categoryId] || []) {
       if (seen.has(item.id)) continue;
@@ -361,6 +362,10 @@ export function buildSlotItems(slot, itemsByCategory, offers, weaponStats = null
         row.dps = info && info.dps !== undefined ? info.dps : null;
         row.weapon_type = info && info.weapon_type ? info.weapon_type : "";
         row.dps_rank = null;
+      } else if (isGear) {
+        const info = armorStats ? wiki.lookup(armorStats, item.uuid, item.name) : null;
+        row.weight_class = info && info.weight_class ? info.weight_class : "";
+        row.damage_reduction = info && info.damage_reduction !== undefined ? info.damage_reduction : null;
       }
       rows.push(row);
     }

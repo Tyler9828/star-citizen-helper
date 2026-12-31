@@ -181,6 +181,12 @@ def api_loadouts_data() -> dict:
         except wiki.WikiError as exc:
             return None, str(exc)
 
+    def _optional_armor_stats():
+        try:
+            return wiki.armor_stats(), None
+        except wiki.WikiError as exc:
+            return None, str(exc)
+
     category_items: dict[int, list[dict]] = {}
     category_updated: dict[int, int] = {}
     with ThreadPoolExecutor(max_workers=8) as pool:
@@ -188,6 +194,7 @@ def api_loadouts_data() -> dict:
         f_cats = {cid: pool.submit(uex.items_for_category, cid) for cid in category_ids}
         f_veh = pool.submit(_optional_resource, "vehicles")
         f_wiki = pool.submit(_optional_weapon_stats)
+        f_armor = pool.submit(_optional_armor_stats)
         price_res = f_price.result()
         for category_id, future in f_cats.items():
             res = future.result()
@@ -195,13 +202,14 @@ def api_loadouts_data() -> dict:
             category_updated[category_id] = res["fetched_at"]
         vehicles_res, vehicles_error = f_veh.result()
         weapon_stats_res, wiki_error = f_wiki.result()
+        armor_stats_res, armor_error = f_armor.result()
 
     prices = parse.parse_item_prices(price_res["data"])
     offers = parse.offers_by_item(prices)
 
     slots = []
     for slot in parse.LOADOUT_SLOTS:
-        items = parse.build_slot_items(slot, category_items, offers, weapon_stats_res)
+        items = parse.build_slot_items(slot, category_items, offers, weapon_stats_res, armor_stats_res)
         priced = sum(1 for item in items if item["price_min"] > 0)
         slots.append(
             {
@@ -209,6 +217,7 @@ def api_loadouts_data() -> dict:
                 "label": slot["label"],
                 "group": slot["group"],
                 "weapon": bool(slot.get("weapon")),
+                "gear": bool(slot.get("gear")),
                 "items": items,
                 "item_count": len(items),
                 "priced_count": priced,
@@ -224,6 +233,8 @@ def api_loadouts_data() -> dict:
         "then filter by component size. The app shows what UEX has: component size and class, "
         "shop, and price. It does not guess what fits your ship.",
         "UEX has no separate thruster category in its item list yet, so thrusters are not shown.",
+        "Armor weight class and damage reduction come from the Star Citizen Wiki API, checked 2026-12-31. "
+        "Damage reduction follows the game classes: flight suit / undersuit 10%, light 20%, medium 30%, heavy 40%, super heavy / specialized 50%.",
     ]
     warnings = _stale_warnings(("Item prices", price_res))
     if vehicles_error:
@@ -232,6 +243,10 @@ def api_loadouts_data() -> dict:
         warnings.append("Weapon damage data: " + wiki_error)
     elif weapon_stats_res and weapon_stats_res.get("stale"):
         warnings.append("Weapon damage data: " + (weapon_stats_res.get("error") or "showing saved data."))
+    if armor_error:
+        warnings.append("Armor weight class data: " + armor_error)
+    elif armor_stats_res and armor_stats_res.get("stale"):
+        warnings.append("Armor weight class data: " + (armor_stats_res.get("error") or "showing saved data."))
 
     return {
         "slots": slots,

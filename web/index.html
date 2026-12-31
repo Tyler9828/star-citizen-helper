@@ -211,6 +211,13 @@
             <label for="item-search">Search items</label>
             <input id="item-search" type="search" placeholder="Type an item name or maker">
           </div>
+          <div class="form-row" id="core-armor-row" hidden>
+            <label for="core-armor">Core armor (torso) for backpacks</label>
+            <select id="core-armor">
+              <option value="">Any core armor</option>
+            </select>
+          </div>
+          <p class="help" id="backpack-help" hidden>Backpacks show only the same class or lighter than the core armor you pick.</p>
           <p class="help">Gear such as armor and personal weapons often has no component size. Keep "Any size" for those slots.</p>
         </article>
       </div>
@@ -234,7 +241,7 @@
             </tbody>
           </table>
         </div>
-        <p class="help">Prices are from player reports on UEX. "Not listed" means UEX has no size for that item. A dash means UEX has no shop price for it yet.</p>
+        <p class="help">Prices are from player reports on UEX. "Not listed" means UEX or the wiki has no size or class for that item. A dash means UEX has no shop price for it yet. Weight class and damage reduction come from the Star Citizen Wiki API, checked 2026-12-31. Reduction follows the game classes: flight suit / undersuit 10%, light 20%, medium 30%, heavy 40%, super heavy / specialized 50%.</p>
       </article>
 
       <div class="ad-slot" data-ad-spot="inContent" hidden></div>

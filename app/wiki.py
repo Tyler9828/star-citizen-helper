@@ -1,13 +1,13 @@
-"""Weapon damage and DPS from the Star Citizen Wiki API.
+"""Weapon and armor data from the Star Citizen Wiki API.
 
 Source: https://api.star-citizen.wiki/ (public, no token, current LIVE build
-by default). Checked 2026-12-29. Credit to api.star-citizen.wiki is shown
-on the Loadouts tab. Data is cached locally for one day. If the API fails,
-the app uses the cached copy.
+by default). Checked 2026-12-29. Armor weight classes and damage reduction
+added 2026-12-31. Credit to api.star-citizen.wiki is shown on the Loadouts
+tab. Data is cached locally for one day. If the API fails, the app uses the
+cached copy.
 
-UEX /items has no damage fields for ship guns or missiles. UEX /items_attributes
-only has some personal weapon values. This module gives one source for all
-weapon lists.
+UEX /items has no damage fields for ship guns or missiles, and no weight
+class for armor. This module gives one source for all lists.
 """
 
 from __future__ import annotations
@@ -28,8 +28,21 @@ USER_AGENT = "StarCitizenHelper/0.1 (local tool)"
 ITEM_TYPES = ("WeaponGun", "WeaponPersonal", "Missile")
 CACHE_TTL = 86400
 PAGE_SIZE = 200
-MAX_PAGES = 8
+MAX_PAGES = 30
 CACHE_FILE_NAME = "wiki_weapons.json"
+ARMOR_CATEGORY = "fps-armor"
+ARMOR_PAGE_SIZE = 500
+ARMOR_CACHE_FILE_NAME = "wiki_armor.json"
+
+# Game weight classes and their damage reduction, Tyler's rule (2026-12-31).
+WEIGHT_CLASS_REDUCTION = {
+    "Flight suit / undersuit": 10,
+    "Light": 20,
+    "Medium": 30,
+    "Heavy": 40,
+    "Super heavy / specialized": 50,
+}
+WEIGHT_CLASS_RANK = {"Flight suit / undersuit": 1, "Light": 2, "Medium": 3, "Heavy": 4, "Super heavy / specialized": 5}
 
 _lock = threading.Lock()
 
@@ -128,15 +141,83 @@ def lookup(index, uuid, name):
     return None
 
 
-def _get_page(item_type: str, page: int):
+def armor_class(item: dict) -> str:
+    """Weight class for one wiki armor item, or "" when the API does not say.
+
+    The API gives sub_type (Heavy, Medium, Light), class_name (for example
+    clda_env_heavy_backpack_01) and suit_armor.damage_resistance.impact.
+    Checked 2026-12-31 against Pembroke and Novikov (heavy), Arden-SL (light),
+    Aril (medium), Ace Interceptor Racing Flight Suit (flight suit) and BUL-H4
+    (super heavy).
+    """
+    item_type = str(item.get("type") or "")
+    sub_type = str(item.get("sub_type") or "")
+    class_name = str(item.get("class_name") or "").lower()
+    tags = " ".join(str(x).lower() for x in (item.get("tags") or []) + (item.get("required_tags") or []))
+    hay = tags + " " + class_name
+    dr = _dict(_dict(item.get("suit_armor")).get("damage_resistance"))
+    impact = _num(dr.get("impact"))
+
+    if impact == 0.125 or "superheavy" in hay or "super_heavy" in hay or "specialized" in class_name:
+        return "Super heavy / specialized"
+    if item_type == "Char_Armor_Undersuit":
+        if sub_type == "Heavy" or "heavy" in hay:
+            return "Heavy"
+        return "Flight suit / undersuit"
+    if "heavy" in hay or sub_type == "Heavy":
+        return "Heavy"
+    if "medium" in hay or sub_type == "Medium":
+        return "Medium"
+    if "light" in hay or sub_type in ("Light", "LightArmor"):
+        return "Light"
+    if item_type == "Char_Armor_Backpack":
+        return ""
+    if impact is not None:
+        if impact >= 0.9:
+            return "Flight suit / undersuit"
+        if impact <= 0.4:
+            return "Heavy"
+        if impact <= 0.6:
+            return "Medium"
+        if impact <= 0.8:
+            return "Light"
+    return ""
+
+
+def armor_record(item: dict) -> dict:
+    """Turn one wiki armor item into the small record the Loadouts tab uses."""
+    cls = armor_class(item)
+    return {
+        "uuid": str(item.get("uuid") or "").strip(),
+        "name": str(item.get("name") or "").strip(),
+        "weight_class": cls,
+        "damage_reduction": WEIGHT_CLASS_REDUCTION.get(cls),
+    }
+
+
+def _get_page(item_type: str, page: int, page_size: int = PAGE_SIZE):
     params = urlencode(
         {
             "filter[type]": item_type,
-            "page[size]": PAGE_SIZE,
+            "page[size]": page_size,
             "page[number]": page,
         }
     )
-    url = BASE_URL + "?" + params
+    return _get_url(BASE_URL + "?" + params)
+
+
+def _get_category_page(category: str, page: int, page_size: int = ARMOR_PAGE_SIZE):
+    params = urlencode(
+        {
+            "filter[category]": category,
+            "page[size]": page_size,
+            "page[number]": page,
+        }
+    )
+    return _get_url(BASE_URL + "?" + params)
+
+
+def _get_url(url: str):
     request = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
     try:
         with urlopen(request, timeout=40) as response:
@@ -178,13 +259,28 @@ def fetch_weapon_records() -> list[dict]:
     return records
 
 
-def _cache_path():
-    return uex.CACHE_DIR / CACHE_FILE_NAME
+def fetch_armor_records() -> list[dict]:
+    """Fetch all fps-armor items from the wiki API. Raises WikiError on failure."""
+    records: list[dict] = []
+    page = 1
+    while page <= MAX_PAGES:
+        rows, last_page = _get_category_page(ARMOR_CATEGORY, page)
+        for row in rows:
+            if isinstance(row, dict):
+                records.append(armor_record(row))
+        if page >= last_page:
+            break
+        page += 1
+    return records
 
 
-def _read_cache():
+def _cache_path(name: str):
+    return uex.CACHE_DIR / name
+
+
+def _read_cache(name: str):
     try:
-        with _cache_path().open("r", encoding="utf-8") as fh:
+        with _cache_path(name).open("r", encoding="utf-8") as fh:
             data = json.load(fh)
         if isinstance(data, dict) and isinstance(data.get("data"), list):
             return data
@@ -193,12 +289,35 @@ def _read_cache():
     return None
 
 
-def _write_cache(payload: dict) -> None:
+def _write_cache(name: str, payload: dict) -> None:
     uex.CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    path = _cache_path()
+    path = _cache_path(name)
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(payload), encoding="utf-8")
     os.replace(tmp, path)
+
+
+def _cached_stats(name: str, fetch) -> dict:
+    """Return an index from the cache or the API, with saved-copy fallback."""
+    now = int(time.time())
+    with _lock:
+        saved = _read_cache(name)
+        if saved and now - int(saved.get("fetched_at", 0)) < CACHE_TTL:
+            out = build_index(saved.get("data"))
+            out.update({"fetched_at": int(saved["fetched_at"]), "stale": False, "error": None})
+            return out
+        try:
+            records = fetch()
+        except WikiError as exc:
+            if saved:
+                out = build_index(saved.get("data"))
+                out.update({"fetched_at": int(saved.get("fetched_at", 0)), "stale": True, "error": str(exc)})
+                return out
+            raise
+        _write_cache(name, {"fetched_at": now, "data": records})
+        out = build_index(records)
+        out.update({"fetched_at": now, "stale": False, "error": None})
+        return out
 
 
 def weapon_stats() -> dict:
@@ -207,25 +326,16 @@ def weapon_stats() -> dict:
     Keys: by_uuid, by_name, fetched_at, stale, error.
     Raises WikiError when there is no data and no saved copy.
     """
-    now = int(time.time())
-    with _lock:
-        saved = _read_cache()
-        if saved and now - int(saved.get("fetched_at", 0)) < CACHE_TTL:
-            out = build_index(saved.get("data"))
-            out.update({"fetched_at": int(saved["fetched_at"]), "stale": False, "error": None})
-            return out
-        try:
-            records = fetch_weapon_records()
-        except WikiError as exc:
-            if saved:
-                out = build_index(saved.get("data"))
-                out.update({"fetched_at": int(saved.get("fetched_at", 0)), "stale": True, "error": str(exc)})
-                return out
-            raise
-        _write_cache({"fetched_at": now, "data": records})
-        out = build_index(records)
-        out.update({"fetched_at": now, "stale": False, "error": None})
-        return out
+    return _cached_stats(CACHE_FILE_NAME, fetch_weapon_records)
+
+
+def armor_stats() -> dict:
+    """Return armor weight class index plus cache info.
+
+    Keys: by_uuid, by_name, fetched_at, stale, error.
+    Raises WikiError when there is no data and no saved copy.
+    """
+    return _cached_stats(ARMOR_CACHE_FILE_NAME, fetch_armor_records)
 
 
 def rank_by_dps(rows: list[dict]) -> None:

@@ -196,6 +196,14 @@ async function optionalWeaponStats() {
   }
 }
 
+async function optionalArmorStats() {
+  try {
+    return [await wiki.armorStats(), null];
+  } catch (err) {
+    return [null, String(err.message || err)];
+  }
+}
+
 async function apiLoadoutsData() {
   const categoryIds = [];
   for (const slot of parse.LOADOUT_SLOTS) {
@@ -211,15 +219,18 @@ async function apiLoadoutsData() {
   });
   const vehPromise = optionalResource("vehicles");
   const wikiPromise = optionalWeaponStats();
+  const armorPromise = optionalArmorStats();
 
-  const [priceRes, catPairs, vehPair, wikiPair] = await Promise.all([
+  const [priceRes, catPairs, vehPair, wikiPair, armorPair] = await Promise.all([
     pricePromise,
     catPromise,
     vehPromise,
     wikiPromise,
+    armorPromise,
   ]);
   const [vehiclesRes, vehiclesError] = vehPair;
   const [weaponStatsRes, wikiError] = wikiPair;
+  const [armorStatsRes, armorError] = armorPair;
 
   const categoryItems = {};
   const categoryUpdated = {};
@@ -233,13 +244,14 @@ async function apiLoadoutsData() {
 
   const slots = [];
   for (const slot of parse.LOADOUT_SLOTS) {
-    const items = parse.buildSlotItems(slot, categoryItems, offers, weaponStatsRes);
+    const items = parse.buildSlotItems(slot, categoryItems, offers, weaponStatsRes, armorStatsRes);
     const priced = items.filter((item) => item.price_min > 0).length;
     slots.push({
       key: slot.key,
       label: slot.label,
       group: slot.group,
       weapon: Boolean(slot.weapon),
+      gear: Boolean(slot.gear),
       items,
       item_count: items.length,
       priced_count: priced,
@@ -255,12 +267,18 @@ async function apiLoadoutsData() {
       "then filter by component size. The app shows what UEX has: component size and class, " +
       "shop, and price. It does not guess what fits your ship.",
     "UEX has no separate thruster category in its item list yet, so thrusters are not shown.",
+    "Armor weight class and damage reduction come from the Star Citizen Wiki API, checked 2026-12-31. " +
+      "Damage reduction follows the game classes: flight suit / undersuit 10%, light 20%, medium 30%, heavy 40%, super heavy / specialized 50%.",
   ];
   const warnings = staleWarnings(["Item prices", priceRes]);
   if (vehiclesError) warnings.push("Ship list: " + vehiclesError);
   if (wikiError) warnings.push("Weapon damage data: " + wikiError);
   else if (weaponStatsRes && weaponStatsRes.stale) {
     warnings.push("Weapon damage data: " + (weaponStatsRes.error || "showing saved data."));
+  }
+  if (armorError) warnings.push("Armor weight class data: " + armorError);
+  else if (armorStatsRes && armorStatsRes.stale) {
+    warnings.push("Armor weight class data: " + (armorStatsRes.error || "showing saved data."));
   }
 
   const updatedValues = Object.values(categoryUpdated);

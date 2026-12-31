@@ -17,12 +17,12 @@ LOADOUT_SLOTS = [
     {"key": "ship_guns", "label": "Ship guns", "group": "Ship components", "category_ids": [32], "weapon": True},
     {"key": "missiles", "label": "Missiles", "group": "Ship components", "category_ids": [34], "weapon": True},
     {"key": "turrets", "label": "Turrets", "group": "Ship components", "category_ids": [35], "weapon": True},
-    {"key": "helmets", "label": "Helmets", "group": "Gear", "category_ids": [3]},
-    {"key": "torso", "label": "Torso armor", "group": "Gear", "category_ids": [5]},
-    {"key": "arms", "label": "Arms armor", "group": "Gear", "category_ids": [1]},
-    {"key": "legs", "label": "Legs armor", "group": "Gear", "category_ids": [4]},
-    {"key": "undersuits", "label": "Undersuits", "group": "Gear", "category_ids": [24]},
-    {"key": "backpacks", "label": "Backpacks", "group": "Gear", "category_ids": [2]},
+    {"key": "helmets", "label": "Helmets", "group": "Gear", "category_ids": [3], "gear": True},
+    {"key": "torso", "label": "Torso armor", "group": "Gear", "category_ids": [5], "gear": True},
+    {"key": "arms", "label": "Arms armor", "group": "Gear", "category_ids": [1], "gear": True},
+    {"key": "legs", "label": "Legs armor", "group": "Gear", "category_ids": [4], "gear": True},
+    {"key": "undersuits", "label": "Undersuits", "group": "Gear", "category_ids": [24], "gear": True},
+    {"key": "backpacks", "label": "Backpacks", "group": "Gear", "category_ids": [2], "gear": True},
     {"key": "personal_weapons", "label": "Personal weapons", "group": "Gear", "category_ids": [18], "weapon": True},
 ]
 
@@ -346,16 +346,18 @@ def build_slot_items(
     items_by_category: dict[int, list[dict]],
     offers: dict[int, list[dict]],
     weapon_stats: dict | None = None,
+    armor_stats: dict | None = None,
 ) -> list[dict]:
     """Build one Loadouts slot list with shop offers per item.
 
     Weapon slots also get damage, dps, weapon_type and dps_rank from the
-    Star Citizen Wiki API index (weapon_stats). Other slots keep the same
-    fields as before.
+    Star Citizen Wiki API index (weapon_stats). Gear slots get weight_class
+    and damage_reduction from the wiki armor index (armor_stats).
     """
     from . import wiki
 
     is_weapon = bool(slot.get("weapon"))
+    is_gear = bool(slot.get("gear"))
     rows = []
     seen = set()
     for category_id in slot["category_ids"]:
@@ -382,6 +384,10 @@ def build_slot_items(
                 row["dps"] = info.get("dps") if info else None
                 row["weapon_type"] = info.get("weapon_type") if info else ""
                 row["dps_rank"] = None
+            elif is_gear:
+                info = wiki.lookup(armor_stats, item.get("uuid"), item.get("name")) if armor_stats else None
+                row["weight_class"] = info.get("weight_class") if info else ""
+                row["damage_reduction"] = info.get("damage_reduction") if info else None
             rows.append(row)
     if is_weapon:
         wiki.rank_by_dps(rows)
